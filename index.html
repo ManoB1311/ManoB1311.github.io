@@ -918,7 +918,7 @@ html.modal{overflow:hidden}
     // the sweep plays by itself, holds at NPR 6, starts over; it pauses while the opening screen is off screen
     let timer = null, playing = false, visible = true;
     const HOLD = 1500, TOP = 3400;
-    const schedule = d => { clearTimeout(timer); timer = (playing && visible) ? setTimeout(step, d) : null; };
+    const schedule = d => { clearTimeout(timer); timer = (playing && visible && !document.hidden) ? setTimeout(step, d) : null; };
     const step = () => { const n = cur === LV.length - 1 ? 0 : cur + 1; show(n); schedule(n === LV.length - 1 ? TOP : HOLD); };
     const setPlaying = on => {
       playing = on;
@@ -929,6 +929,8 @@ html.modal{overflow:hidden}
     play.addEventListener('click', () => setPlaying(!playing));
     range.addEventListener('input', () => { setPlaying(false); show(+range.value); });
     if (hasIO) new IntersectionObserver(en => { visible = en[0].isIntersecting; schedule(HOLD); }, { threshold: 0.15 }).observe(hero);
+    // a hidden tab pauses the sweep and settles any cross-fade, so nothing is left half-faded when the visitor returns
+    document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); schedule(HOLD); });
 
     const relayout = () => {
       const changed = pickSet(); geom(); placeTags();
