@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emanuel Boutros, Aerospace Engineering</title>
 <meta name="description" content="Emanuel Boutros is an aerospace engineering senior at Syracuse University working on compressible flow and computational fluid dynamics: slot ejectors for a Mach 5 wind tunnel, urban wind for drone delivery, and impact simulation for jet engine parts. Research, projects, and publications.">
+<script>if (location.hash === '#about') location.replace('/about');</script>
 <meta name="author" content="Emanuel Boutros">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#070708">
@@ -32,7 +33,7 @@
 @font-face{font-family:"B612";src:url(fonts/b612-700.woff) format("woff");font-weight:700;font-display:swap}
 /* colours: dark by default. The opening screen, the nav while it sits over it, the rocket launch, Contact with the footer
    and the tool windows stay dark in both themes; everything else turns white when the visitor's system is set to light */
-:root,.hero,.nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
+:root,.hero,.page-home .nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
   --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
   --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:#131417;
@@ -289,7 +290,10 @@ details li::marker{color:var(--ink3)}
 .course h4{margin:6px 0 8px;font:300 25px/1.12 var(--display);letter-spacing:.005em}
 .course p{margin:0;font-size:15.5px;color:var(--ink2)}
 
-/* about */
+/* About page */
+.page-about .nav .me{opacity:1;pointer-events:auto}
+.page-top{padding-top:clamp(128px,14vw,196px)}
+.page-top h1{margin:0;font:100 clamp(84px,10.5vw,150px)/.85 var(--display);letter-spacing:-.01em}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(36px,6vw,96px);margin-top:36px}
 .bio p{margin:0 0 18px;max-width:62ch}
 .pull{margin:30px 0;padding-left:20px;border-left:1px solid var(--ember)}
@@ -391,7 +395,7 @@ html.modal{overflow:hidden}
 }
 </style>
 </head>
-<body>
+<body class="page-home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="nav" id="nav">
   <div class="wrap">
@@ -409,7 +413,7 @@ html.modal{overflow:hidden}
         </li>
         <li><a href="#publications">Publications</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="#about">About</a></li>
+        <li><a href="/about">About</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
@@ -698,54 +702,6 @@ html.modal{overflow:hidden}
   </div>
 </section>
 
-<section class="sec" id="about" aria-labelledby="aboutTitle">
-  <div class="wrap">
-    <h2 id="aboutTitle">About</h2>
-    <div class="about">
-      <div class="bio">
-        <p>I'm a senior in Aerospace Engineering at Syracuse University and part of the Renée Crown University Honors Program, graduating in May 2027. I joined my first research lab after my first semester and have been doing research ever since.</p>
-        <p>Right now I'm in the <a href="https://ecs.syr.edu/faculty/zigunov/" target="_blank" rel="noopener">Skytop Turbulence Laboratory</a> with Prof. Fernando Zigunov and the <a href="https://ecs.syr.edu/faculty/sun/lab/members.html" target="_blank" rel="noopener">Sun Aerodynamics Lab</a> with Prof. Yiyang Sun, and I lead the simulation work on a Pursuit Aerospace project. For three years before that, I worked in the <a href="https://beesl.syr.edu/faculty-members/" target="_blank" rel="noopener">BEES Lab</a> with Prof. Jianshun (Jensen) Zhang on the μX personal environmental control units. I want to work on commercial supersonic flight, and in time to teach.</p>
-        <figure class="pull"><blockquote><p>&ldquo;The only thing that ties my projects together is any research starts with a question. And if the question is interesting, I want to work on it.&rdquo;</p></blockquote><figcaption>From <a href="https://www.syracuse.edu/stories/research-boutros/" target="_blank" rel="noopener">&ldquo;Discovering How Airflow Can Improve Lives&rdquo;</a>, Syracuse University News, July 2026</figcaption></figure>
-        <p>Outside engineering I play the organ: I'm minoring in private music study and serve as vice president of the SU Organ Club. I also co-founded the Coptic Orthodox Christian Fellowship at Syracuse.</p>
-      </div>
-      <dl class="facts">
-        <dt>Education</dt>
-        <dd><b>Syracuse University</b>, B.S. Aerospace Engineering, expected May 2027. Minor in Private Music Study. Renée Crown University Honors Program.</dd>
-        <dt>Honors and funding</dt>
-        <dd>SOURCE Bridge Award (2026); NSF REU stipends (2023 to 2024, 2024 to 2025); Dean's List (Spring 2023, Fall 2024)</dd>
-        <dt>Relevant coursework</dt>
-        <dd>Compressible Flow; Aerodynamics; Applications of Computational Fluid Dynamics (graduate); Design and Analysis of Aerospace Structures; Mechanics of Solids; Engineering Materials; Applications of Finite Element Analysis (graduate, in progress); Air-Breathing and Rocket Propulsion (in progress); Introduction to Space Flight (graduate, in progress)</dd>
-        <dt>Languages</dt>
-        <dd>English, Arabic, and French (native); Italian</dd>
-        <dt>Memberships</dt>
-        <dd>AIAA, ASHRAE</dd>
-      </dl>
-    </div>
-
-    <div class="sub" id="skills">
-      <h3>Technical skills</h3>
-      <div class="skills">
-        <div><h4>CFD and simulation</h4><ul><li>ANSYS Fluent, Workbench, SpaceClaim</li><li>SU2, OpenFOAM, Cadence Fidelity Flow</li><li>Pointwise, cfMesh, Tecplot</li><li>RANS (k-ε, k-ω SST) and LES</li><li>Compressible and supersonic flow</li><li>Verification and validation</li></ul></div>
-        <div><h4>Structures and FEA</h4><ul><li>ANSYS Mechanical and Explicit Dynamics</li><li>Abaqus</li><li>Fatigue analysis (Miner's rule)</li><li>Thin-walled structures</li><li>Buckling and crippling</li><li>Unsymmetric bending</li></ul></div>
-        <div><h4>Programming</h4><ul><li>MATLAB: panel methods, method of characteristics, optimization, PIV post-processing</li><li>Python: physics simulation, numerical methods, data analysis</li><li>C</li><li>TensorFlow</li><li>LaTeX</li></ul></div>
-        <div><h4>Design and lab</h4><ul><li>SolidWorks</li><li>3D printing and prototyping</li><li>PLC programming</li><li>PIV and spectroscopy optics alignment</li><li>Experimental design</li><li>Technical writing</li></ul></div>
-      </div>
-    </div>
-
-    <div class="sub" id="leadership">
-      <h3>Leadership and service</h3>
-      <ul class="lead">
-        <li><h4>ASHRAE Syracuse University Student Branch</h4><p class="role">Vice President (current); President, May to Sep 2024</p><p>As president, organized keynote talks and panels with industry speakers on where HVAC and building energy are heading.</p></li>
-        <li><h4>Orange Rocket Ballistics Team</h4><p class="role">Simulation Lead</p><p>Lead the team's simulation work on its high-power rockets.</p></li>
-        <li><h4>IBPSA-USA Syracuse Chapter</h4><p class="role">Student Outreach Coordinator</p><p>Connect students with the chapter's building performance simulation community.</p></li>
-        <li><h4>Teaching and mentoring</h4><p class="role">Teaching Assistant, PHY 211 General Physics I; First-Year Seminar Peer Leader, Fall 2023</p><p>Teaching is a long-term goal of mine. Before college I taught robotics to young students and volunteered teaching physics and French to refugee students.</p></li>
-        <li><h4>Coptic Orthodox Christian Fellowship</h4><p class="role">Co-Founder and President, Spring 2025 to now</p><p>Built the organization from the ground up as a home away from home for students, with community outreach such as care-package drives.</p></li>
-        <li><h4>SU Organ Club</h4><p class="role">Vice President, Apr 2025 to now</p><p>Help lead the campus organ club alongside my private organ study at Syracuse.</p></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
 <section class="end" id="contact" aria-labelledby="contactTitle">
   <img src="img/blackhole-frame.jpg" alt="" loading="lazy" width="1600" height="900">
   <video muted loop playsinline preload="none" aria-hidden="true" data-src="blackhole.mp4" data-src-small="blackhole-mobile.mp4"></video>
@@ -794,7 +750,7 @@ html.modal{overflow:hidden}
 
   // ---------------------------------------------------------------- navigation
   const nav = $('nav'), menu = nav.querySelector('.menu'), heroEl = $('top');
-  const onScroll = () => nav.classList.toggle('solid', scrollY > heroEl.offsetHeight * 0.82);
+  const onScroll = () => nav.classList.toggle('solid', heroEl ? scrollY > heroEl.offsetHeight * 0.82 : scrollY > 24);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
   menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
@@ -808,7 +764,8 @@ html.modal{overflow:hidden}
     li.addEventListener('focusin', e => { if (!li.contains(e.relatedTarget)) li.classList.remove('shut'); });
     li.addEventListener('keydown', e => { if (e.key === 'Escape') { if (li.querySelector('.drop').contains(document.activeElement)) li.firstElementChild.focus(); li.classList.add('shut'); } });
   });
-  if (hasIO) {
+  // the tab of the section in view lights up on the home page; on another page its own tab stays lit
+  if (hasIO && !nav.querySelector('[aria-current="page"]')) {
     const links = [...nav.querySelectorAll('#navlinks > li > a[href^="#"]')];
     const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
     byId.launch = byId.projects;
@@ -821,7 +778,7 @@ html.modal{overflow:hidden}
   }
 
   // ---------------------------------------------------------------- opening screen
-  {
+  if ($('stage')) {
     // Two frame sets rendered from the same ten solutions. land: 2880 x 1760, flow left to right;
     // port: 1080 x 1920, flow top to bottom with the tunnel axis 70% from the left. Lengths in metres.
     const SETS = {
@@ -1025,6 +982,7 @@ html.modal{overflow:hidden}
   {
     const btn = $('copy'), toast = $('toast');
     let tt = null;
+    if (btn && toast) {
     const say = text => { toast.textContent = text; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 2200); };
     btn.addEventListener('click', () => {
       const addr = 'esboutro@syr.edu';
@@ -1032,6 +990,7 @@ html.modal{overflow:hidden}
       const fail = () => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.mail')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); say('Selected: press Ctrl+C or Cmd+C to copy'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(addr).then(ok, fail); else fail();
     });
+    }
   }
 
   // ---------------------------------------------------------------- figure videos: load and loop only while on screen
