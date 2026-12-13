@@ -86,7 +86,7 @@ a:hover{text-decoration-color:var(--ember)}
 .vert .tag::after,.vert .tag.span::after{left:calc(100% + 6px);top:50%;width:7px;height:1px;right:auto}
 .knife{position:absolute;z-index:4;top:0;bottom:0;left:var(--kx,100%);width:2px;margin-left:-1px;background:linear-gradient(180deg,rgba(255,250,240,0),rgba(255,250,240,.85) 9%,rgba(255,250,240,.85) 91%,rgba(255,250,240,0));cursor:ew-resize;touch-action:none}
 .knife::after{content:"";position:absolute;inset:0 -14px}
-.knife i{position:absolute;left:50%;top:18px;width:34px;height:34px;margin-left:-17px;border:1.5px solid rgba(255,250,240,.95);border-radius:50%;background:rgba(7,7,8,.6);transition:transform .2s,border-color .2s}
+.knife i{position:absolute;left:50%;top:calc(var(--hc,50%) - 17px);width:34px;height:34px;margin-left:-17px;border:1.5px solid rgba(255,250,240,.95);border-radius:50%;background:rgba(7,7,8,.6);transition:transform .2s,border-color .2s}
 .knife:hover i,.knife:focus-visible i{transform:scale(1.12);border-color:var(--ember)}
 .knife:focus-visible{outline:none}
 .knife i::before,.knife i::after{content:"";position:absolute;top:50%;margin-top:-4px;border:4px solid transparent}
@@ -94,7 +94,7 @@ a:hover{text-decoration-color:var(--ember)}
 .knife i::after{right:6px;border-left:6px solid #fff;border-right:0}
 .vert .knife{top:var(--ky,100%);bottom:auto;left:0;right:0;width:auto;height:2px;margin:-1px 0 0;background:linear-gradient(90deg,rgba(255,250,240,0),rgba(255,250,240,.85) 8%,rgba(255,250,240,.85) 92%,rgba(255,250,240,0));cursor:ns-resize}
 .vert .knife::after{inset:-14px 0}
-.vert .knife i{left:auto;right:14px;top:50%;margin:-17px 0 0;transform:rotate(90deg)}
+.vert .knife i{left:calc(var(--hc,50%) - 17px);right:auto;top:50%;margin:-17px 0 0;transform:rotate(90deg)}
 .vert .knife:hover i,.vert .knife:focus-visible i{transform:rotate(90deg) scale(1.12)}
 .panel{position:absolute;z-index:4;left:var(--pad);bottom:36px;width:min(480px,calc(100% - 2*var(--pad)))}
 .read{display:flex;align-items:flex-end;gap:16px}
@@ -110,9 +110,6 @@ a:hover{text-decoration-color:var(--ember)}
 .status span.in{opacity:0;transform:translateY(6px)}
 .status .shimmer{color:transparent;background:linear-gradient(90deg,#6f727a 0%,#6f727a 40%,#f1efe9 50%,#6f727a 60%,#6f727a 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:shim 1.6s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
-.back{position:absolute;right:0;top:30px;background:none;border:0;padding:4px 0;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(241,239,233,.32);text-underline-offset:.24em;visibility:hidden}
-.back.show{visibility:visible}
-.back:hover{text-decoration-color:var(--ember)}
 .cap{position:absolute;z-index:3;right:var(--pad);bottom:36px;width:380px;margin:0;font-size:13.5px;line-height:1.5;color:#a6a9b0;text-align:right}
 .cap b{font-weight:500;color:#d6d7db}
 
@@ -384,7 +381,6 @@ html.modal{overflow:hidden}
       <span class="p0" id="p0">P0 121.6 kPa<br>Pamb 101.3 kPa</span>
     </div>
     <div class="status" id="status"><span class="shimmer">Loading the ten saved solutions</span></div>
-    <button class="back" id="back" type="button">Back on the shock</button>
   </div>
   <p class="cap"><b>Mach 2.5 nozzle exhausting into still air.</b> My Ansys Fluent simulation: 2-D unsteady RANS with the k&ndash;&omega; SST model, ten pressure ratios from 1.2 to 6 in one run. Schlieren side: density gradient on a log scale.</p>
 </section>
@@ -785,7 +781,7 @@ html.modal{overflow:hidden}
       if (i === LV.length - 1) return `Leading shock ${Math.round(x)} mm past the throat, ${Math.round(EXIT - x)} mm short of the exit`;
       return `Leading shock ${Math.round(x)} mm past the throat, in the test section`;
     };
-    const hero = $('top'), stage = $('stage'), knife = $('knife'), back = $('back');
+    const hero = $('top'), stage = $('stage'), knife = $('knife');
     const num = $('num'), p0 = $('p0'), st = $('status');
     const M = [$('m0'), $('m1')], S = [$('s0'), $('s1')];
 
@@ -821,6 +817,8 @@ html.modal{overflow:hidden}
         }
       }
     });
+      // the knife's handle sits on the tunnel axis
+      hero.style.setProperty('--hc', across(0).toFixed(1) + 'px');
       // the two view labels sit in the same row, directly above the picture (phones: set in CSS)
       const sides = [...document.querySelectorAll('.hero .side')];
       sides.forEach(el => { el.style.top = vert ? '' : (across(BODY) - 30) + 'px'; el.style.visibility = 'visible'; });
@@ -845,8 +843,7 @@ html.modal{overflow:hidden}
       knife.setAttribute('aria-valuenow', Math.round(pos / extent() * 100));
       requestAnimationFrame(frameLoop);
     };
-    const stopFollow = () => { follow = false; back.classList.add('show'); };
-    back.addEventListener('click', () => { follow = true; back.classList.remove('show'); setTarget(shockAt(cur)); });
+    const stopFollow = () => { follow = false; };
     let drag = false;
     const at = e => { const r = stage.getBoundingClientRect(); setTarget(vert ? e.clientY - r.top : e.clientX - r.left); };
     knife.addEventListener('pointerdown', e => { drag = true; knife.setPointerCapture(e.pointerId); stopFollow(); });
