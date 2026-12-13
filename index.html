@@ -172,6 +172,7 @@ a:hover{text-decoration-color:var(--ember)}
 .fig{margin:0}
 .band{background:var(--body);border-radius:3px;padding:clamp(12px,2vw,24px);overflow:hidden}
 .band.light{background:#fff}
+.band.bare{background:none}
 .fig figcaption{margin-top:12px;max-width:72ch;font-size:14px;line-height:1.5;color:var(--ink3)}
 /* video slides: each animation plays once, then the next; arrows, dots, a swipe or the arrow keys change slide */
 .slides{position:relative;max-width:720px;margin:0 auto}
@@ -557,7 +558,7 @@ html.modal{overflow:hidden}
 
     <article class="case" id="fan-blade-punch" aria-labelledby="c3">
       <figure class="fig" data-slides>
-        <div class="band">
+        <div class="band bare">
           <div class="slides" role="region" aria-roledescription="carousel" aria-label="Punch animations">
             <div class="slides-view">
               <div class="slides-track">
