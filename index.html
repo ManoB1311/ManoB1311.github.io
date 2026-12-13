@@ -75,7 +75,7 @@ a:hover{text-decoration-color:var(--ember)}
 .layer img.top{z-index:1;transition:opacity .75s ease}
 .hero .name{position:absolute;z-index:3;left:var(--pad);top:clamp(84px,11.5vh,124px);margin:0;font:100 clamp(64px,min(11.6vw,19vh),176px)/.8 var(--display);letter-spacing:-.01em;pointer-events:none;text-shadow:0 2px 28px rgba(0,0,0,.55)}
 .hero .name span{display:block;padding-left:.32em}
-.side{position:absolute;z-index:3;top:calc(clamp(84px,11.5vh,124px) - 24px);font:400 12.5px/1 var(--num);color:var(--ink2);letter-spacing:.01em;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.8)}
+.side{position:absolute;z-index:3;top:0;visibility:hidden;font:400 12.5px/1 var(--num);color:var(--ink2);letter-spacing:.01em;pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.8)}
 .side.l{left:var(--pad)}.side.r{right:var(--pad)}
 .vert .side{left:auto;right:var(--pad)}
 .vert .side.l{top:72px}.vert .side.r{top:auto;bottom:16px}
@@ -110,18 +110,6 @@ a:hover{text-decoration-color:var(--ember)}
 .status span.in{opacity:0;transform:translateY(6px)}
 .status .shimmer{color:transparent;background:linear-gradient(90deg,#6f727a 0%,#6f727a 40%,#f1efe9 50%,#6f727a 60%,#6f727a 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:shim 1.6s linear infinite}
 @keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
-.ctrl{display:flex;align-items:center;gap:14px}
-.play{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(241,239,233,.75);background:transparent;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
-.play svg{width:12px;height:12px}
-.play .pa{display:none}.play[aria-pressed="true"] .pa{display:block}.play[aria-pressed="true"] .pl{display:none}
-.track{position:relative;flex:1;height:34px}
-.track input{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}
-.track .rail{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(241,239,233,.28)}
-.track .fill{position:absolute;left:0;top:50%;height:1px;background:var(--ember);width:var(--f,0%);transition:width .6s}
-.track .tick{position:absolute;top:50%;width:1px;height:7px;margin-top:-3px;background:rgba(241,239,233,.45)}
-.track .thumb{position:absolute;top:50%;left:var(--f,0%);width:3px;height:20px;margin:-10px 0 0 -1.5px;background:var(--ember);border-radius:1px;transition:left .6s;box-shadow:0 0 12px rgba(245,190,124,.6)}
-.track input:focus-visible~.thumb{outline:2px solid var(--ember);outline-offset:4px}
-.ends{display:flex;justify-content:space-between;align-items:center;margin:2px 0 0 48px;font:400 11.5px/1 var(--num);color:var(--ink3)}
 .back{position:absolute;right:0;top:30px;background:none;border:0;padding:4px 0;color:var(--ink2);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(241,239,233,.32);text-underline-offset:.24em;visibility:hidden}
 .back.show{visibility:visible}
 .back:hover{text-decoration-color:var(--ember)}
@@ -354,7 +342,7 @@ html.modal{overflow:hidden}
   .cbar{margin-left:0;width:100%}
 }
 @media (prefers-reduced-motion:reduce){
-  .layer img.top,.num span,.status span,.track .fill,.track .thumb,summary .sw span,summary .pm::after,.toast,.copy svg{transition:none}
+  .layer img.top,.num span,.status span,summary .sw span,summary .pm::after,.toast,.copy svg{transition:none}
   .status .shimmer{animation:none;color:var(--grey);background:none}
 }
 </style>
@@ -396,18 +384,6 @@ html.modal{overflow:hidden}
       <span class="p0" id="p0">P0 121.6 kPa<br>Pamb 101.3 kPa</span>
     </div>
     <div class="status" id="status"><span class="shimmer">Loading the ten saved solutions</span></div>
-    <div class="ctrl">
-      <button class="play" id="play" type="button" aria-pressed="false" aria-label="Play the pressure-ratio sweep">
-        <svg class="pl" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>
-        <svg class="pa" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z" fill="currentColor"/></svg>
-      </button>
-      <div class="track" id="track">
-        <div class="rail"></div><div class="fill"></div>
-        <input type="range" id="npr" min="0" max="9" step="1" value="0" aria-label="Nozzle pressure ratio">
-        <div class="thumb"></div>
-      </div>
-    </div>
-    <div class="ends"><span>1.2</span><span>6.0</span></div>
     <button class="back" id="back" type="button">Back on the shock</button>
   </div>
   <p class="cap"><b>Mach 2.5 nozzle exhausting into still air.</b> My Ansys Fluent simulation: 2-D unsteady RANS with the k&ndash;&omega; SST model, ten pressure ratios from 1.2 to 6 in one run. Schlieren side: density gradient on a log scale.</p>
@@ -809,10 +785,9 @@ html.modal{overflow:hidden}
       if (i === LV.length - 1) return `Leading shock ${Math.round(x)} mm past the throat, ${Math.round(EXIT - x)} mm short of the exit`;
       return `Leading shock ${Math.round(x)} mm past the throat, in the test section`;
     };
-    const hero = $('top'), stage = $('stage'), knife = $('knife'), range = $('npr'), play = $('play'), back = $('back');
-    const num = $('num'), p0 = $('p0'), st = $('status'), track = $('track');
+    const hero = $('top'), stage = $('stage'), knife = $('knife'), back = $('back');
+    const num = $('num'), p0 = $('p0'), st = $('status');
     const M = [$('m0'), $('m1')], S = [$('s0'), $('s1')];
-    LV.forEach((_, i) => { const t = document.createElement('i'); t.className = 'tick'; t.style.left = (i / 9 * 100) + '%'; track.insertBefore(t, track.querySelector('input')); });
 
     let g = null, vert = false;
     const pickSet = () => {
@@ -846,11 +821,14 @@ html.modal{overflow:hidden}
         }
       }
     });
-      const nr = nameEl.getBoundingClientRect();
+      // the two view labels sit in the same row, directly above the picture (phones: set in CSS)
+      const sides = [...document.querySelectorAll('.hero .side')];
+      sides.forEach(el => { el.style.top = vert ? '' : (across(BODY) - 30) + 'px'; el.style.visibility = 'visible'; });
+      const blocks = [nameEl, ...sides].map(el => el.getBoundingClientRect());
       document.querySelectorAll('.hero .tag').forEach(t => {
         t.style.visibility = '';
         const r = t.getBoundingClientRect();
-        if (!(r.right < nr.left - 8 || r.left > nr.right + 8 || r.bottom < nr.top - 8 || r.top > nr.bottom + 8)) t.style.visibility = 'hidden';
+        if (blocks.some(nr => !(r.right < nr.left - 8 || r.left > nr.right + 8 || r.bottom < nr.top - 8 || r.top > nr.bottom + 8))) t.style.visibility = 'hidden';
       });
     };
 
@@ -896,7 +874,6 @@ html.modal{overflow:hidden}
     let front = 0, fadeT = null, pending = null;
     const finish = () => { if (pending) { clearTimeout(fadeT); pending(); pending = null; } };
     const readout = i => {
-      range.value = i; track.style.setProperty('--f', (i / 9 * 100) + '%');
       swap(num, LV[i][0].toFixed(1));
       p0.innerHTML = `P0 ${LV[i][1].toFixed(1)} kPa<br>Pamb 101.3 kPa`;
     };
@@ -923,14 +900,7 @@ html.modal{overflow:hidden}
     const HOLD = 1500, TOP = 3400;
     const schedule = d => { clearTimeout(timer); timer = (playing && visible && !document.hidden) ? setTimeout(step, d) : null; };
     const step = () => { const n = cur === LV.length - 1 ? 0 : cur + 1; show(n); schedule(n === LV.length - 1 ? TOP : HOLD); };
-    const setPlaying = on => {
-      playing = on;
-      play.setAttribute('aria-pressed', String(on));
-      play.setAttribute('aria-label', on ? 'Pause the pressure-ratio sweep' : 'Play the pressure-ratio sweep');
-      schedule(700);
-    };
-    play.addEventListener('click', () => setPlaying(!playing));
-    range.addEventListener('input', () => { setPlaying(false); show(+range.value); });
+    const setPlaying = on => { playing = on; schedule(700); };
     if (hasIO) new IntersectionObserver(en => { visible = en[0].isIntersecting; schedule(HOLD); }, { threshold: 0.15 }).observe(hero);
     // a hidden tab pauses the sweep and settles any cross-fade, so nothing is left half-faded when the visitor returns
     document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); schedule(HOLD); });
