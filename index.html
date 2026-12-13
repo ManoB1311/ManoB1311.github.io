@@ -35,13 +35,14 @@
 :root,.hero,.nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
   --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
-  --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:rgba(19,20,23,.98);
+  --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:#131417;
   --shadow-name:0 2px 28px rgba(0,0,0,.55);--shadow-label:0 1px 8px rgba(0,0,0,.8);
   --tick:rgba(200,202,208,.45);--tick-span:rgba(200,202,208,.32);
   --knife-line:rgba(255,250,240,.85);--knife-line0:rgba(255,250,240,0);--knife-ring:rgba(255,250,240,.95);--knife-fill:rgba(7,7,8,.6);--knife-arrow:#fff;
   --shim-a:#6f727a;--shim-b:#f1efe9;--cap:#a6a9b0;--cap-b:#d6d7db;
   --stroke-grid:rgba(241,239,233,.045);--stroke-stream:rgba(217,221,227,.34);--stroke-dash:rgba(241,239,233,.45);--stroke-cp:rgba(217,221,227,.24);--stroke-axis:rgba(241,239,233,.35);--stroke-cm:rgba(226,115,74,.62);
   --btn-line:rgba(241,239,233,.7);--btn-hover:rgba(245,190,124,.06);
+  --drop-bg:rgba(19,20,23,.98);--drop-shadow:0 18px 44px rgba(0,0,0,.5);--drop-hover:rgba(241,239,233,.06);
 }
 :root{
   --wrap:1240px;--pad:clamp(20px,4.6vw,64px);
@@ -54,9 +55,10 @@
   :root{
     --air:#fff;--page:#fff;--body:#f1f1f1;--ink:#17181b;--ink2:#3b3d43;--grey:#5b5e66;--ink3:#676a72;
     --ember:#a8481f;--rule:#dfdfdf;--lede:#26272b;
-    --underline:rgba(23,24,27,.28);--nav-bg:rgba(255,255,255,.94);--nav-open:rgba(255,255,255,.98);
+    --underline:rgba(23,24,27,.28);--nav-bg:rgba(255,255,255,.94);--nav-open:#fff;
     --stroke-grid:rgba(23,24,27,.06);--stroke-stream:rgba(50,52,58,.38);--stroke-dash:rgba(23,24,27,.45);--stroke-cp:rgba(50,52,58,.26);--stroke-axis:rgba(23,24,27,.35);--stroke-cm:rgba(184,72,32,.62);
-    --btn-line:rgba(23,24,27,.6);--btn-hover:rgba(168,72,31,.06)
+    --btn-line:rgba(23,24,27,.6);--btn-hover:rgba(168,72,31,.06);
+    --drop-bg:rgba(255,255,255,.98);--drop-shadow:0 14px 36px rgba(20,22,26,.12);--drop-hover:rgba(23,24,27,.05)
   }
 }
 .hero,.launch,.end,footer,.tool-dialog{color:var(--ink);color-scheme:dark}
@@ -79,9 +81,22 @@ a:hover{text-decoration-color:var(--ember)}
 .nav ul,.nav .menu,.nav.solid,.nav.open{pointer-events:auto}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:none}
 .nav .me{font:300 22px/1 var(--display);letter-spacing:.01em;text-decoration:none;opacity:0;transition:opacity .3s;pointer-events:none}
-.nav ul{display:flex;gap:30px;margin:0;padding:0;list-style:none;font-size:15px}
-.nav ul a{text-decoration:none;color:var(--ink2);padding:6px 0;border-bottom:1px solid transparent}
-.nav ul a:hover,.nav ul a.on{color:var(--ink);border-bottom-color:var(--ember)}
+#navlinks{display:flex;gap:30px;margin:0;padding:0;list-style:none;font-size:15px}
+#navlinks>li>a{text-decoration:none;color:var(--ink2);padding:6px 0;border-bottom:1px solid transparent}
+#navlinks>li>a:hover,#navlinks>li>a.on{color:var(--ink);border-bottom-color:var(--ember)}
+/* the research cases under the Research tab: shown while the pointer is over it, or while the keyboard is in it */
+.has-drop{position:relative}
+.drop{position:absolute;top:100%;left:-21px;width:410px;margin:12px 0 0;padding:8px;list-style:none;background:var(--drop-bg);border:1px solid var(--rule);border-radius:6px;box-shadow:var(--drop-shadow);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity .18s,transform .18s,visibility 0s linear .18s}
+.drop::before{content:"";position:absolute;left:0;right:0;top:-15px;height:15px}
+@media (hover:hover){.has-drop:hover>.drop{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s,visibility 0s}}
+.has-drop:has(:focus-visible)>.drop{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .18s,visibility 0s}
+.has-drop.shut>.drop{opacity:0;visibility:hidden;transition:none}
+.drop li.past{margin-top:6px;padding-top:6px;border-top:1px solid var(--rule)}
+.drop a{display:block;padding:9px 12px;border-radius:4px;text-decoration:none;color:var(--ink);transition:background .15s}
+.drop a:hover{background:var(--drop-hover)}
+.drop .t{display:block;font-size:15px;line-height:1.35}
+.drop .o{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--grey)}
+.drop .w{margin-left:9px;font:400 12px/1 var(--num);color:var(--ink3);white-space:nowrap}
 .nav.solid{background:var(--nav-bg);border-bottom-color:var(--rule)}
 .nav.solid .me{opacity:1;pointer-events:auto}
 .menu{display:none;background:none;border:0;color:var(--ink);padding:10px;margin-right:-10px;cursor:pointer}
@@ -345,10 +360,17 @@ html.modal{overflow:hidden}
   .pubs li{grid-template-columns:1fr;gap:8px}
 }
 @media (max-width:760px){
-  .nav ul{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;padding:8px var(--pad) 18px;background:var(--nav-open);border-bottom:1px solid var(--rule)}
-  .nav.open ul{display:flex}
+  #navlinks{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;padding:8px var(--pad) 18px;background:var(--nav-open);border-bottom:1px solid var(--rule)}
+  .nav.open #navlinks{display:flex}
   .nav.open{background:var(--nav-open)}
-  .nav ul a{display:block;padding:12px 0;font-size:17px;border:0}
+  #navlinks>li>a{display:block;padding:12px 0;font-size:17px;border:0}
+  .drop{position:static;width:auto;margin:0 0 8px 2px;padding:0 0 0 14px;background:none;border:0;border-left:1px solid var(--rule);border-radius:0;box-shadow:none;opacity:1;visibility:visible;transform:none;transition:none}
+  .drop::before{display:none}
+  .has-drop.shut>.drop{opacity:1;visibility:visible}
+  .drop li.past{margin:0;padding:0;border:0}
+  .drop a{padding:7px 0;color:var(--ink2);border-radius:0}
+  .drop a:hover{background:none;color:var(--ink)}
+  .drop .o{display:none}
   .menu{display:block}
   .hero{height:auto;overflow:visible}
   .hero .stage{position:relative;height:78svh;min-height:520px;overflow:hidden}
@@ -376,7 +398,15 @@ html.modal{overflow:hidden}
     <a class="me" href="#top">Emanuel Boutros</a>
     <nav aria-label="Primary">
       <ul id="navlinks">
-        <li><a href="#research">Research</a></li>
+        <li class="has-drop"><a href="#research">Research</a>
+          <ul class="drop" aria-label="Research">
+            <li><a href="#skytop"><span class="t">Taking a supersonic wind tunnel to Mach&nbsp;5</span><span class="o">Skytop Turbulence Laboratory<span class="w">Jul 2026 to now</span></span></a></li>
+            <li><a href="#urban-wind"><span class="t">Urban wind for drone delivery and natural ventilation</span><span class="o">Sun Aerodynamics Lab<span class="w">Jan 2026 to now</span></span></a></li>
+            <li><a href="#fan-blade-punch"><span class="t">A robot-mounted punch for jet engine fan blades</span><span class="o">Pursuit Aerospace<span class="w">Aug 2026 to now</span></span></a></li>
+            <li><a href="#personal-ventilation"><span class="t">Personal ventilation for energy-efficient comfort</span><span class="o">BEES Lab<span class="w">May 2023 to Dec 2025</span></span></a></li>
+            <li class="past"><a href="#earlier-research"><span class="t">Earlier research</span><span class="o">Mathematics education research, online organ encyclopedia</span></a></li>
+          </ul>
+        </li>
         <li><a href="#publications">Publications</a></li>
         <li><a href="#projects">Projects</a></li>
         <li><a href="#about">About</a></li>
@@ -427,7 +457,7 @@ html.modal{overflow:hidden}
     <h2 id="researchTitle">Research</h2>
     <p class="sec-intro">My research has moved from the air one person breathes at their desk, to the wind between buildings that a delivery drone has to fly through, to the flow inside a supersonic wind tunnel.</p>
 
-    <article class="case" aria-labelledby="c1">
+    <article class="case" id="skytop" aria-labelledby="c1">
       <figure class="fig">
         <div class="band light">
           <div class="compare" id="cmp">
@@ -469,7 +499,7 @@ html.modal{overflow:hidden}
       </div>
     </article>
 
-    <article class="case" aria-labelledby="c2">
+    <article class="case" id="urban-wind" aria-labelledby="c2">
       <figure class="fig">
         <div class="band">
           <div class="pair">
@@ -502,7 +532,7 @@ html.modal{overflow:hidden}
       </div>
     </article>
 
-    <article class="case" aria-labelledby="c3">
+    <article class="case" id="fan-blade-punch" aria-labelledby="c3">
       <figure class="fig">
         <div class="band">
           <video muted loop playsinline preload="none" poster="img/pursuit-punch.jpg" width="1280" height="642" data-inview aria-label="Animation comparing the old handheld punch and the new robot-mounted punch through a strike, ending with von Mises stress contours"><source data-src="media/pursuit-punch.mp4" type="video/mp4"></video>
@@ -530,7 +560,7 @@ html.modal{overflow:hidden}
       </div>
     </article>
 
-    <article class="case" aria-labelledby="c4">
+    <article class="case" id="personal-ventilation" aria-labelledby="c4">
       <div class="cbody solo">
         <div>
           <h3 id="c4">Personal ventilation for energy-efficient comfort</h3>
@@ -555,7 +585,7 @@ html.modal{overflow:hidden}
     </article>
 
     <div class="more">
-      <div>
+      <div id="earlier-research">
         <h3>Earlier research</h3>
         <ul class="rows">
           <li><h4>Mathematics education research<span class="when">2023 to 2024</span></h4><p>SOURCE-funded research with Dr. Nicole Fonger on social-justice mathematics in a first-year precalculus course. First author of the resulting article in <i>The Crown</i> (2023), presented at the Fall 2023 DEIA Symposium, and third author of a PME-NA 2024 paper.</p></li>
@@ -770,8 +800,16 @@ html.modal{overflow:hidden}
   menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
   addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
+  // Research menu: after a click (or Escape) it stays shut until the pointer leaves or the keyboard comes back,
+  // so it does not hang over the case it just scrolled to
+  nav.querySelectorAll('.has-drop').forEach(li => {
+    li.querySelectorAll('.drop a').forEach(a => a.addEventListener('click', () => { li.classList.add('shut'); a.blur(); }));
+    li.addEventListener('mouseleave', () => li.classList.remove('shut'));
+    li.addEventListener('focusin', e => { if (!li.contains(e.relatedTarget)) li.classList.remove('shut'); });
+    li.addEventListener('keydown', e => { if (e.key === 'Escape') { if (li.querySelector('.drop').contains(document.activeElement)) li.firstElementChild.focus(); li.classList.add('shut'); } });
+  });
   if (hasIO) {
-    const links = [...nav.querySelectorAll('ul a[href^="#"]')];
+    const links = [...nav.querySelectorAll('#navlinks > li > a[href^="#"]')];
     const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
     byId.launch = byId.projects;
     const spy = new IntersectionObserver(entries => entries.forEach(en => {
