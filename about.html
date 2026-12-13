@@ -32,7 +32,7 @@
 @font-face{font-family:"B612";src:url(fonts/b612-700.woff) format("woff");font-weight:700;font-display:swap}
 /* colours: dark by default. The opening screen, the nav while it sits over it, the rocket launch, Contact with the footer
    and the tool windows stay dark in both themes; everything else turns white when the visitor's system is set to light */
-:root,.hero,.page-home .nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
+:root,.hero,.page-home .nav:not(.solid):not(.open),.page-projects .nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
   --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
   --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:#131417;
@@ -77,7 +77,7 @@ a:hover{text-decoration-color:var(--ember)}
 .wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--pad)}
 
 /* navigation */
-.nav{position:fixed;z-index:30;top:0;left:0;right:0;transition:background .3s,border-color .3s;border-bottom:1px solid transparent;pointer-events:none}
+.nav{position:fixed;z-index:30;top:0;left:0;right:0;color:var(--ink);transition:background .3s,border-color .3s;border-bottom:1px solid transparent;pointer-events:none}
 .nav ul,.nav .menu,.nav.solid,.nav.open{pointer-events:auto}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;max-width:none}
 .nav .me{font:300 22px/1 var(--display);letter-spacing:.01em;text-decoration:none;opacity:0;transition:opacity .3s;pointer-events:none}
@@ -309,7 +309,8 @@ details li::marker{color:var(--ink3)}
 .course p{margin:0;font-size:15.5px;color:var(--ink2)}
 
 /* About page */
-.page-about .nav .me{opacity:1;pointer-events:auto}
+.page-about .nav .me,.page-projects .nav .me{opacity:1;pointer-events:auto}
+.page-projects .launch{margin-top:0}
 .page-top{padding-top:clamp(128px,14vw,196px)}
 .page-top h1{margin:0;font:100 clamp(84px,10.5vw,150px)/.85 var(--display);letter-spacing:-.01em}
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(36px,6vw,96px);margin-top:36px}
@@ -430,7 +431,7 @@ html.modal{overflow:hidden}
           </ul>
         </li>
         <li><a href="/#publications">Publications</a></li>
-        <li><a href="/#projects">Projects</a></li>
+        <li><a href="/projects">Projects</a></li>
         <li><a href="/about" class="on" aria-current="page">About</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
@@ -520,7 +521,7 @@ html.modal{overflow:hidden}
   const $ = id => document.getElementById(id);
 
   // ---------------------------------------------------------------- navigation
-  const nav = $('nav'), menu = nav.querySelector('.menu'), heroEl = $('top');
+  const nav = $('nav'), menu = nav.querySelector('.menu'), heroEl = $('top') || $('launch');
   const onScroll = () => nav.classList.toggle('solid', heroEl ? scrollY > heroEl.offsetHeight * 0.82 : scrollY > 24);
   addEventListener('scroll', onScroll, { passive: true }); onScroll();
   const setMenu = open => { nav.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open)); menu.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); };
@@ -539,7 +540,6 @@ html.modal{overflow:hidden}
   if (hasIO && !nav.querySelector('[aria-current="page"]')) {
     const links = [...nav.querySelectorAll('#navlinks > li > a[href^="#"]')];
     const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
-    byId.launch = byId.projects;
     const spy = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
       links.forEach(l => { l.classList.remove('on'); l.removeAttribute('aria-current'); });
