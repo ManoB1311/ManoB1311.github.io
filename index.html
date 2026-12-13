@@ -98,7 +98,7 @@ a:hover{text-decoration-color:var(--ember)}
 .layer{position:absolute;inset:0;isolation:isolate}
 .layer.mach{z-index:0}.layer.schl{z-index:1;background:var(--air);clip-path:inset(0 0 0 var(--kx,100%))}
 .vert .layer.schl{clip-path:inset(var(--ky,100%) 0 0 0)}
-.vert .layer{-webkit-mask-image:linear-gradient(180deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(180deg,#000 calc(100% - 56px),transparent)}
+.vert .stage::after{content:"";position:absolute;z-index:2;left:0;right:0;bottom:0;height:56px;background:linear-gradient(180deg,transparent,var(--air));pointer-events:none}
 .layer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;z-index:0}
 .layer img.on{opacity:1}
 .layer img.top{z-index:1;transition:opacity .75s ease}
