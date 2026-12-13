@@ -172,6 +172,25 @@ a:hover{text-decoration-color:var(--ember)}
 .band{background:var(--body);border-radius:3px;padding:clamp(12px,2vw,24px);overflow:hidden}
 .band.light{background:#fff}
 .fig figcaption{margin-top:12px;max-width:72ch;font-size:14px;line-height:1.5;color:var(--ink3)}
+/* video slides: each animation plays once, then the next; arrows, dots, a swipe or the arrow keys change slide */
+.slides{position:relative;max-width:720px;margin:0 auto}
+.slides-view{overflow:hidden;aspect-ratio:16/9;background:#fff;border-radius:2px;touch-action:pan-y}
+.slides-track{display:flex;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.slide{flex:0 0 100%;height:100%}
+.slide video{width:100%;height:100%;object-fit:contain}
+.slides-arrow{position:absolute;top:50%;display:grid;place-items:center;width:40px;height:40px;margin-top:-20px;padding:0;border:0;border-radius:50%;background:rgba(19,20,23,.62);color:#f1efe9;cursor:pointer;transition:background .2s,transform .2s}
+.slides-arrow.prev{left:10px}.slides-arrow.next{right:10px}
+.slides-arrow:hover{background:rgba(19,20,23,.86);transform:scale(1.06)}
+.slides-arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* on wide screens the arrows sit beside the video, on the plate, styled like the site's other round buttons */
+@media (min-width:1000px){.slides-arrow{width:42px;height:42px;margin-top:-21px;border:1.5px solid var(--btn-line);background:transparent;color:var(--ink)}.slides-arrow:hover{background:var(--btn-hover);border-color:var(--ember)}.slides-arrow.prev{left:-66px}.slides-arrow.next{right:-66px}}
+.slides-dots{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.slides-dots button{position:relative;width:44px;height:18px;padding:0;border:0;background:none;cursor:pointer}
+.slides-dots i,.slides-dots b{position:absolute;left:0;top:8px;height:2px;border-radius:1px}
+.slides-dots i{right:0;background:var(--ink3);opacity:.45}
+.slides-dots b{width:0;background:var(--ember);transition:width .25s linear}
+.slides-dots button.on b{width:var(--p,0%)}
+.slides-dots button:hover i{opacity:.8}
 .pair{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(10px,1.6vw,20px);align-items:center;max-width:1064px;margin:0 auto}
 .pair img,.pair video{width:100%;height:auto;border-radius:2px}
 .band>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
@@ -389,7 +408,7 @@ html.modal{overflow:hidden}
 }
 @media (prefers-color-scheme:light) and (max-width:760px){.hero{padding-bottom:32px}}
 @media (prefers-reduced-motion:reduce){
-  .layer img.top,.num span,.status span,summary .sw span,summary .pm::after,.toast,.copy svg{transition:none}
+  .layer img.top,.num span,.status span,summary .sw span,summary .pm::after,.toast,.copy svg,.slides-track,.slides-dots b{transition:none}
   .status .shimmer{animation:none;color:var(--grey);background:none}
 }
 </style>
@@ -760,6 +779,51 @@ html.modal{overflow:hidden}
     }
   }
 
+  // ---------------------------------------------------------------- video slides: each animation plays once, then the next one;
+  // arrows, dots, a swipe or the arrow keys change slide; with reduced motion nothing plays by itself and the videos get controls
+  document.querySelectorAll('[data-slides]').forEach(fig => {
+    const track = fig.querySelector('.slides-track'), view = fig.querySelector('.slides-view'), region = fig.querySelector('.slides');
+    const slides = [...fig.querySelectorAll('.slide')], vids = slides.map(s => s.querySelector('video'));
+    const dots = [...fig.querySelectorAll('.slides-dots button')], caps = [...fig.querySelectorAll('.slide-cap')];
+    const still = reduce.matches || saveData || !hasIO;
+    let idx = 0, inView = false, loaded = false;
+    const load = () => {
+      if (loaded) return; loaded = true;
+      vids.forEach(v => { v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.preload = 'auto'; v.load(); });
+    };
+    const play = () => { if (still || !inView) return; const p = vids[idx].play(); if (p && p.catch) p.catch(() => {}); };
+    const show = (i, user) => {
+      const n = slides.length; i = (i + n) % n;
+      vids[idx].pause();
+      idx = i;
+      track.style.transform = `translateX(${-100 * i}%)`;
+      slides.forEach((s, k) => { s.setAttribute('aria-hidden', String(k !== i)); s.inert = k !== i; });
+      dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.setAttribute('aria-current', String(k === i)); d.style.setProperty('--p', still ? '100%' : '0%'); });
+      caps.forEach((c, k) => { c.hidden = k !== i; });
+      if (user) { region.setAttribute('aria-live', 'polite'); load(); }
+      try { vids[i].currentTime = 0; } catch (e) {}
+      play();
+    };
+    vids.forEach((v, k) => {
+      if (still) v.controls = true;
+      v.addEventListener('ended', () => { if (k === idx) show(idx + 1); });
+      v.addEventListener('timeupdate', () => { if (!still && k === idx && v.duration) dots[k].style.setProperty('--p', (100 * v.currentTime / v.duration).toFixed(1) + '%'); });
+    });
+    fig.querySelector('.slides-arrow.prev').addEventListener('click', () => show(idx - 1, true));
+    fig.querySelector('.slides-arrow.next').addEventListener('click', () => show(idx + 1, true));
+    dots.forEach((d, k) => d.addEventListener('click', () => show(k, true)));
+    region.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { show(idx - 1, true); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { show(idx + 1, true); e.preventDefault(); }
+    });
+    let x0 = null;
+    view.addEventListener('pointerdown', e => { x0 = e.clientX; });
+    view.addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1), true); });
+    view.addEventListener('pointercancel', () => { x0 = null; });
+    if (hasIO) new IntersectionObserver(en => { inView = en[0].isIntersecting; if (inView) { load(); play(); } else vids[idx].pause(); }, { threshold: 0.35 }).observe(view);
+    else load();
+    show(0);
+  });
   // ---------------------------------------------------------------- black hole behind Contact: plays only while on screen
   {
     const v = document.querySelector('.end video');
