@@ -7,8 +7,7 @@
 <meta name="description" content="Emanuel Boutros is an aerospace engineering senior at Syracuse University working on compressible flow and computational fluid dynamics: slot ejectors for a Mach 5 wind tunnel, urban wind for drone delivery, and impact simulation for jet engine parts. Research, projects, and publications.">
 <meta name="author" content="Emanuel Boutros">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#070708" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#f4f2ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#070708">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Emanuel Boutros, Aerospace Engineering">
 <meta property="og:description" content="Aerospace engineering senior at Syracuse University: CFD of slot ejectors for a Mach 5 blowdown wind tunnel, urban-wind LES for drone delivery, impact simulation at Pursuit Aerospace, and personal ventilation research.">
@@ -31,7 +30,9 @@
 @font-face{font-family:"FSEC";src:url(fonts/fsec-300.woff) format("woff");font-weight:300;font-display:swap}
 @font-face{font-family:"B612";src:url(fonts/b612-400.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"B612";src:url(fonts/b612-700.woff) format("woff");font-weight:700;font-display:swap}
-:root{
+/* colours: dark by default. The opening screen, the nav while it sits over it, the rocket launch, Contact with the footer
+   and the tool windows stay dark in both themes; everything else turns white when the visitor's system is set to light */
+:root,.hero,.nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
   --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
   --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:rgba(19,20,23,.98);
@@ -41,6 +42,8 @@
   --shim-a:#6f727a;--shim-b:#f1efe9;--cap:#a6a9b0;--cap-b:#d6d7db;
   --stroke-grid:rgba(241,239,233,.045);--stroke-stream:rgba(217,221,227,.34);--stroke-dash:rgba(241,239,233,.45);--stroke-cp:rgba(217,221,227,.24);--stroke-axis:rgba(241,239,233,.35);--stroke-cm:rgba(226,115,74,.62);
   --btn-line:rgba(241,239,233,.7);--btn-hover:rgba(245,190,124,.06);
+}
+:root{
   --wrap:1240px;--pad:clamp(20px,4.6vw,64px);
   --display:"FSEC","Fira Sans Extra Condensed","Fira Sans",system-ui,sans-serif;
   --text:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -49,25 +52,17 @@
 }
 @media (prefers-color-scheme:light){
   :root{
-    --air:#f4f2ee;--page:#f4f2ee;--body:#e3e1dc;--ink:#17181b;--ink2:#3b3d43;--grey:#5b5e66;--ink3:#676a72;
-    --ember:#a8481f;--rule:#d6d3cd;--lede:#26272b;
-    --underline:rgba(23,24,27,.28);--nav-bg:rgba(244,242,238,.94);--nav-open:rgba(244,242,238,.98);
-    --shadow-name:none;--shadow-label:none;
-    --tick:rgba(60,62,68,.45);--tick-span:rgba(60,62,68,.32);
-    --knife-line:rgba(23,24,27,.8);--knife-line0:rgba(23,24,27,0);--knife-ring:rgba(23,24,27,.9);--knife-fill:rgba(244,242,238,.8);--knife-arrow:#17181b;
-    --shim-a:#74777e;--shim-b:#17181b;--cap:#5b5e66;--cap-b:#2b2d32;
+    --air:#fff;--page:#fff;--body:#f1f1f1;--ink:#17181b;--ink2:#3b3d43;--grey:#5b5e66;--ink3:#676a72;
+    --ember:#a8481f;--rule:#dfdfdf;--lede:#26272b;
+    --underline:rgba(23,24,27,.28);--nav-bg:rgba(255,255,255,.94);--nav-open:rgba(255,255,255,.98);
     --stroke-grid:rgba(23,24,27,.06);--stroke-stream:rgba(50,52,58,.38);--stroke-dash:rgba(23,24,27,.45);--stroke-cp:rgba(50,52,58,.26);--stroke-axis:rgba(23,24,27,.35);--stroke-cm:rgba(184,72,32,.62);
     --btn-line:rgba(23,24,27,.6);--btn-hover:rgba(168,72,31,.06)
   }
 }
-/* the rocket launch, Contact over the black hole and the tool windows stay dark in both themes */
-.launch,.end,.tool-dialog{
-  --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
-  --ember:#f5be7c;--rule:#25272c;--page:#070708;--lede:#e2e0da;--underline:rgba(241,239,233,.32);--btn-line:rgba(241,239,233,.7);--btn-hover:rgba(245,190,124,.06);
-  color:var(--ink);color-scheme:dark
-}
+.hero,.launch,.end,footer,.tool-dialog{color:var(--ink);color-scheme:dark}
+footer{background:#070708}
 *{box-sizing:border-box}
-html{background:var(--air);scroll-behavior:smooth;scroll-padding-top:72px}
+html{background:#070708;scroll-behavior:smooth;scroll-padding-top:72px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--air);color:var(--ink);font:400 17.5px/1.62 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
 img,video,svg{display:block;max-width:100%}
@@ -367,6 +362,7 @@ html.modal{overflow:hidden}
   .cmp-in{width:230%;margin-left:-76.5%}
   .cbar{margin-left:0;width:100%}
 }
+@media (prefers-color-scheme:light) and (max-width:760px){.hero{padding-bottom:32px}}
 @media (prefers-reduced-motion:reduce){
   .layer img.top,.num span,.status span,summary .sw span,summary .pm::after,.toast,.copy svg{transition:none}
   .status .shimmer{animation:none;color:var(--grey);background:none}
@@ -800,9 +796,7 @@ html.modal{overflow:hidden}
     const NOZZLE_END = 68.8, EXIT = 175.1;
     const tag = n => n.toFixed(1).replace('.', 'p');
     let set = SETS.land;
-    const lightQ = matchMedia('(prefers-color-scheme: light)');
-    let theme = lightQ.matches ? 'light/' : '';
-    const src = (kind, i) => `npr/${theme}${kind}_${tag(LV[i][0])}${set.sfx}.webp`;
+    const src = (kind, i) => `npr/${kind}_${tag(LV[i][0])}${set.sfx}.webp`;
     const status = i => {
       const x = LV[i][2];
       if (i === 0) return 'The throat is choked; a weak shock stands 6 mm past it';
@@ -939,13 +933,6 @@ html.modal{overflow:hidden}
       if (follow) setTarget(shockAt(cur)); else setTarget(Math.min(target, extent()));
     };
     addEventListener('resize', relayout);
-    // the visitor switches between light and dark: swap to the matching frames
-    const onTheme = () => {
-      theme = lightQ.matches ? 'light/' : '';
-      finish(); M[front].src = src('mach', cur); S[front].src = src('schl', cur);
-      for (let i = 0; i < LV.length; i++) for (const k of ['mach', 'schl']) { const im = new Image(); im.src = src(k, i); }
-    };
-    if (lightQ.addEventListener) lightQ.addEventListener('change', onTheme); else if (lightQ.addListener) lightQ.addListener(onTheme);
 
     pickSet(); geom();
     M[0].src = src('mach', 0); S[0].src = src('schl', 0);
