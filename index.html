@@ -22,9 +22,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
-/* Google Analytics 4, with no notice on the page. Visitors are counted everywhere, Europe included; browsers that send
-   Global Privacy Control are not counted. No advertising use: ad_user_data and ad_personalization stay denied.
-   To stop counting a browser of your own, open the site once with ?analytics=off (?analytics=on undoes it). */
+/* Google Analytics 4, with no notice on the page. Every visitor is counted except the owner's own browsers, switched
+   off by opening the site once with ?analytics=off (?analytics=on undoes it). No advertising use: ad_user_data and
+   ad_personalization stay denied. */
 (function () {
   var ID = 'G-KF67LFMSPH', KEY = 'eb-analytics';
   var dropCookies = function () {
@@ -41,8 +41,7 @@
     else if (q === 'on') localStorage.removeItem(KEY);
   } catch (e) {}
   var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
-  var gpc = navigator.globalPrivacyControl === true;
-  if (choice === 'denied' || (choice !== 'granted' && gpc)) return;
+  if (choice === 'denied') return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { dataLayer.push(arguments); };
   gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
