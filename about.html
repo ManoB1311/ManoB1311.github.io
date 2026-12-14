@@ -21,30 +21,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>
-/* Google Analytics 4, loaded only when allowed. Visitors in Europe (judged by time zone) are asked first and nothing
-   loads until they click Allow; everyone else is counted unless they decline under "Analytics choices" in the footer.
-   A browser with Global Privacy Control is treated as declined. As a safety net, Google's own consent defaults deny
-   storage for EEA, UK and Swiss traffic. No advertising use: ad_user_data and ad_personalization stay denied. */
+/* Google Analytics 4, with no notice on the page. Visitors in Europe (judged by time zone) and browsers with Global
+   Privacy Control are not counted at all; as a backstop, Google's consent defaults deny storage for EEA, UK and Swiss
+   traffic. No advertising use: ad_user_data and ad_personalization stay denied. To stop counting a browser of your own,
+   open the site once with ?analytics=off (?analytics=on undoes it). */
 (function () {
   var ID = 'G-KF67LFMSPH', KEY = 'eb-analytics';
-  var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
-  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-  var askFirst = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(tz);
-  var gpc = navigator.globalPrivacyControl === true;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = function () { dataLayer.push(arguments); };
-  var loaded = false;
-  var load = function () {
-    if (loaded) return; loaded = true;
-    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
-      region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
-    gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
-    if (choice === 'granted') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted' });
-    gtag('js', new Date());
-    gtag('config', ID);
-    var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
-    document.head.appendChild(s);
-  };
   var dropCookies = function () {
     document.cookie.split(';').forEach(function (c) {
       var n = c.split('=')[0].trim(); if (n.indexOf('_ga') !== 0) return;
@@ -53,17 +35,26 @@
       });
     });
   };
-  window.ebAnalytics = {
-    askFirst: askFirst,
-    pending: function () { return choice === null && askFirst && !gpc; },
-    set: function (v) {
-      choice = v; try { localStorage.setItem(KEY, v); } catch (e) {}
-      if (v === 'granted') { if (loaded) gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted' }); else load(); }
-      else { if (loaded) gtag('consent', 'update', { analytics_storage: 'denied', ad_storage: 'denied' }); dropCookies(); }
-    },
-    state: function () { return choice || (askFirst || gpc ? 'not asked' : 'counted'); }
-  };
-  if (choice === 'granted' || (choice === null && !askFirst && !gpc)) load();
+  try {
+    var q = new URLSearchParams(location.search).get('analytics');
+    if (q === 'off') { localStorage.setItem(KEY, 'denied'); dropCookies(); }
+    else if (q === 'on') localStorage.removeItem(KEY);
+  } catch (e) {}
+  var choice = null; try { choice = localStorage.getItem(KEY); } catch (e) {}
+  var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  var europe = /^(Europe\/|Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe))/.test(tz);
+  var gpc = navigator.globalPrivacyControl === true;
+  if (choice === 'denied' || (choice !== 'granted' && (europe || gpc))) return;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () { dataLayer.push(arguments); };
+  gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+    region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'] });
+  gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'denied', ad_personalization: 'denied' });
+  if (choice === 'granted') gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('config', ID);
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
+  document.head.appendChild(s);
 })();
 </script>
 <script type="application/ld+json">
@@ -403,17 +394,6 @@ details li::marker{color:var(--ink3)}
 .toast{position:fixed;z-index:40;left:50%;bottom:28px;transform:translate(-50%,16px);padding:10px 16px;border-radius:999px;background:var(--ink);color:var(--air);font-size:14.5px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 footer{padding:26px 0 40px;font-size:14px;color:var(--ink3)}
-/* analytics choice: a small card, bottom left; shown to visitors in Europe before anything loads, and from the footer link */
-.consent{position:fixed;z-index:45;left:20px;bottom:20px;width:min(400px,calc(100% - 40px));padding:16px 18px;border:1px solid var(--rule);border-radius:8px;background:var(--nav-open);color:var(--ink2);font-size:14px;line-height:1.5;box-shadow:var(--drop-shadow)}
-.consent p{margin:0}
-.consent a{color:var(--ink)}
-.consent .row{display:flex;gap:10px;margin-top:12px}
-.consent button{padding:8px 16px;border:1.5px solid var(--btn-line);border-radius:999px;background:transparent;color:var(--ink);font:500 14px/1 var(--text);cursor:pointer}
-.consent button:hover{border-color:var(--ember);background:var(--btn-hover)}
-.consent button.quiet{border-color:transparent}
-.linkish{margin-left:14px;padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-decoration-color:var(--underline);text-underline-offset:.24em;cursor:pointer}
-.linkish:hover{text-decoration-color:var(--ember)}
-@media (max-width:760px){.consent{left:12px;right:12px;bottom:12px;width:auto}}
 
 /* tool dialogs */
 .tool-dialog{width:min(1180px,96vw);max-height:94vh;padding:0;border:1px solid var(--rule);border-radius:6px;background:#0b0c0e;color:var(--ink)}
@@ -564,11 +544,7 @@ html.modal{overflow:hidden}
 </section>
 </main>
 
-<footer><div class="wrap">© 2026 Emanuel Boutros. Last updated December 2026.<button class="linkish" type="button" data-analytics-open hidden>Analytics choices</button></div></footer>
-<div class="consent" id="consent" role="region" aria-label="Analytics choice" hidden>
-  <p>Can I count your visit? This site uses Google Analytics cookies to see how many people visit and rough, anonymous statistics such as country, device and age range. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
-  <div class="row"><button type="button" data-analytics="granted">Allow</button><button type="button" class="quiet" data-analytics="denied">No thanks</button></div>
-</div>
+<footer><div class="wrap">© 2026 Emanuel Boutros. Last updated December 2026.</div></footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 
@@ -840,16 +816,6 @@ html.modal{overflow:hidden}
     }
   }
 
-  // ---------------------------------------------------------------- analytics choice (the loader is in the head)
-  {
-    const box = $('consent'), open = document.querySelector('[data-analytics-open]'), A = window.ebAnalytics;
-    if (box && A) {
-      const show = on => { box.hidden = !on; };
-      box.querySelectorAll('[data-analytics]').forEach(b => b.addEventListener('click', () => { A.set(b.dataset.analytics); show(false); }));
-      if (open) { open.hidden = false; open.addEventListener('click', () => show(box.hidden)); }
-      if (A.pending()) show(true);
-    }
-  }
   // ---------------------------------------------------------------- video slides: each animation plays once, then the next one;
   // arrows, dots, a swipe or the arrow keys change slide; with reduced motion nothing plays by itself and the videos get controls
   document.querySelectorAll('[data-slides]').forEach(fig => {
