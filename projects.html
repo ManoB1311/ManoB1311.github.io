@@ -69,7 +69,7 @@
   --shadow-name:0 2px 28px rgba(0,0,0,.55);--shadow-label:0 1px 8px rgba(0,0,0,.8);
   --tick:rgba(200,202,208,.45);--tick-span:rgba(200,202,208,.32);
   --knife-line:rgba(255,250,240,.85);--knife-line0:rgba(255,250,240,0);--knife-ring:rgba(255,250,240,.95);--knife-fill:rgba(7,7,8,.6);--knife-arrow:#fff;
-  --shim-a:#6f727a;--shim-b:#f1efe9;--cap:#a6a9b0;--cap-b:#d6d7db;
+  --cap:#a6a9b0;--cap-b:#d6d7db;
   --stroke-grid:rgba(241,239,233,.045);--stroke-stream:rgba(217,221,227,.34);--stroke-dash:rgba(241,239,233,.45);--stroke-cp:rgba(217,221,227,.24);--stroke-axis:rgba(241,239,233,.35);--stroke-cm:rgba(226,115,74,.62);
   --btn-line:rgba(241,239,233,.7);--btn-hover:rgba(245,190,124,.06);
   --drop-bg:rgba(19,20,23,.98);--drop-shadow:0 18px 44px rgba(0,0,0,.5);--drop-hover:rgba(241,239,233,.06);
@@ -175,12 +175,6 @@ a:hover{text-decoration-color:var(--ember)}
 .num span.out{transform:translateY(-70%);opacity:0}
 .num span.in{transform:translateY(70%);opacity:0}
 .p0{font:400 13px/1.5 var(--num);color:var(--ink2);padding-bottom:5px}
-.status{position:relative;height:24px;margin:10px 0 12px;font-size:16px;color:var(--ink)}
-.status span{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .45s,transform .45s}
-.status span.out{opacity:0;transform:translateY(-6px)}
-.status span.in{opacity:0;transform:translateY(6px)}
-.status .shimmer{color:transparent;background:linear-gradient(90deg,var(--shim-a) 0%,var(--shim-a) 40%,var(--shim-b) 50%,var(--shim-a) 60%,var(--shim-a) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:shim 1.6s linear infinite}
-@keyframes shim{from{background-position:100% 0}to{background-position:-150% 0}}
 .cap{position:absolute;z-index:3;right:var(--pad);bottom:36px;width:380px;margin:0;font-size:13.5px;line-height:1.5;color:var(--cap);text-align:right}
 .cap b{font-weight:500;color:var(--cap-b)}
 
@@ -436,16 +430,13 @@ html.modal{overflow:hidden}
   .cap{display:none}
   .panel{position:relative;left:auto;bottom:auto;width:auto;margin:22px var(--pad) 0}
   .num{font-size:58px;height:54px;line-height:54px;min-width:92px}
-  .status{height:46px;font-size:15px;line-height:1.45}
-  .status span{white-space:normal;right:0}
   .skills{grid-template-columns:1fr}
   .cmp-in{width:230%;margin-left:-76.5%}
   .cbar{margin-left:0;width:100%}
 }
 @media (prefers-color-scheme:light) and (max-width:760px){.hero{padding-bottom:32px}}
 @media (prefers-reduced-motion:reduce){
-  .layer img.top,.num span,.status span,summary .sw span,summary .pm::after,.toast,.copy svg,.slides-track,.slides-dots b{transition:none}
-  .status .shimmer{animation:none;color:var(--grey);background:none}
+  .layer img.top,.num span,summary .sw span,summary .pm::after,.toast,.copy svg,.slides-track,.slides-dots b{transition:none}
 }
 </style>
 </head>
@@ -614,23 +605,11 @@ html.modal{overflow:hidden}
     // every frame of the sweep video: [NPR, leading shock in mm past the throat, 1 at the ten computed levels]. Between the
     // levels the frames and shock positions are interpolated (Emanuel's npr-sweep-track.csv); the last frames fade NPR 6 back into 1.2
     const SW = null;
-    const NOZZLE_END = 68.8, EXIT = 175.1;
     const tag = n => n.toFixed(1).replace('.', 'p');
     let set = SETS.land;
     const src = (kind, i) => `npr/${kind}_${tag(LV[i][0])}${set.sfx}.webp`;
-    // status line for a leading shock x mm past the throat: [kind, text]; lvl is the computed level on screen, -1 between levels
-    const say = (x, lvl) => {
-      const m = Math.round(x);
-      if (lvl === 0) return ['a', 'The throat is choked; a weak shock stands 6 mm past it'];
-      if (x < NOZZLE_END - 8) return ['b', `Leading shock ${m} mm past the throat, in the nozzle`];
-      if (x < NOZZLE_END) return ['c', `Leading shock ${m} mm past the throat, at the end of the nozzle`];
-      if (x < NOZZLE_END + 8) return ['d', `The shock train enters the test section (${m} mm)`];
-      if (lvl === LV.length - 1) return ['e', `Leading shock ${m} mm past the throat, ${Math.round(EXIT - x)} mm short of the exit`];
-      return ['f', `Leading shock ${m} mm past the throat, in the test section`];
-    };
-    const status = i => say(LV[i][2], i)[1];
     const hero = $('top'), stage = $('stage'), knife = $('knife');
-    const num = $('num'), p0 = $('p0'), st = $('status');
+    const num = $('num'), p0 = $('p0');
     const M = [$('m0'), $('m1')], S = [$('s0'), $('s1')];
     const cv = $('sweep'), vid = $('sweepv');
 
@@ -681,7 +660,7 @@ html.modal{overflow:hidden}
 
     // the sweep video (when it plays, the canvas covers the stills)
     let vMode = false, vOn = false, vPlaying = false, vSet = null, vFrame = -1, vDirty = false, vDog = 0, ctx = null, dpr = 1;
-    let shown = { v: '', lvl: -2, k: '' };
+    let shownV = '';
 
     // knife edge: eases toward its target; rides on the leading shock until someone moves it
     let pos = null, target = 0, cur = 0, follow = true, last = performance.now();
@@ -719,16 +698,16 @@ html.modal{overflow:hidden}
 
     const swap = (box, text, cls) => {
       const old = box.querySelector('span:not(.out)');
-      if (old && old.textContent === text && !old.classList.contains('shimmer')) return;
+      if (old && old.textContent === text) return;
       const n = document.createElement('span'); n.textContent = text; n.className = 'in' + (cls ? ' ' + cls : '');
       box.appendChild(n);
       if (old) { old.className = 'out'; setTimeout(() => old.remove(), 550); }
       requestAnimationFrame(() => requestAnimationFrame(() => { n.className = cls || ''; }));
     };
-    // the same line with new numbers: changed in place, without the slide
+    // a small step: the number changes in place, without the slide
     const setText = (box, text) => {
       const s = box.querySelector('span:not(.out)');
-      if (s && !s.classList.contains('shimmer')) { if (s.textContent !== text) s.textContent = text; } else swap(box, text);
+      if (s) { if (s.textContent !== text) s.textContent = text; } else swap(box, text);
     };
 
     // level change: the new frame fades in on top while the old one stays opaque underneath
@@ -738,7 +717,7 @@ html.modal{overflow:hidden}
       swap(num, LV[i][0].toFixed(1));
       p0.innerHTML = `P0 ${LV[i][1].toFixed(1)} kPa<br>Pamb 101.3 kPa`;
     };
-    const show = (i, quiet) => {
+    const show = i => {
       finish(); cur = i;
       const b = 1 - front;
       M[b].src = src('mach', i); S[b].src = src('schl', i);
@@ -752,7 +731,6 @@ html.modal{overflow:hidden}
         front = b;
       });
       readout(i);
-      if (!quiet) swap(st, status(i));
       if (follow) setTarget(shockAt(i));
     };
 
@@ -766,12 +744,12 @@ html.modal{overflow:hidden}
     const startLevels = () => {
       const pre = [];
       for (let i = 0; i < LV.length; i++) for (const k of ['mach', 'schl']) { const im = new Image(); im.src = src(k, i); pre.push(im.decode().catch(() => {})); }
-      Promise.all(pre).then(() => { swap(st, status(cur)); if (!reduce.matches) setPlaying(true); });
+      Promise.all(pre).then(() => { if (!reduce.matches) setPlaying(true); });
     };
 
     // the continuous sweep: the video plays muted and on a loop; each frame is drawn twice into the canvas, Mach number
-    // everywhere and schlieren past the knife, so the two views can never drift apart. The readout follows the video's
-    // frame and changes when the NPR shown changes; at the ten computed levels it shows their saved values
+    // everywhere and schlieren past the knife, so the two views can never drift apart. NPR and P0 follow the video's
+    // frame and change when the NPR shown changes; at the ten computed levels they show the saved values
     const sizeCanvas = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(g.W * dpr), h = Math.round(g.H * dpr);
@@ -789,18 +767,13 @@ html.modal{overflow:hidden}
       vFrame = f; vDirty = true;
       const r = SW.frames[f];
       if (follow) setTarget(shockX(r[1]));
-      const lvl = r[2] ? LV.findIndex(l => Math.abs(l[0] - r[0]) < 1e-6) : -1;
+      if (r[2]) { const i = LV.findIndex(l => Math.abs(l[0] - r[0]) < 1e-6); if (i >= 0) cur = i; }
       const v = r[0].toFixed(1);
-      if (v === shown.v && lvl === shown.lvl) return;
-      if (v !== shown.v) {
-        if (shown.v && Math.abs(v - shown.v) > 0.15) swap(num, v); else setText(num, v);
-        const L = LV.find(l => l[0].toFixed(1) === v);
-        p0.innerHTML = `P0 ${(L ? L[1] : v * 101.325).toFixed(1)} kPa<br>Pamb 101.3 kPa`;
-      }
-      const [k, text] = say(lvl >= 0 ? LV[lvl][2] : r[1], lvl);
-      if (k !== shown.k) swap(st, text); else setText(st, text);
-      if (lvl >= 0) cur = lvl;
-      shown = { v, lvl, k };
+      if (v === shownV) return;
+      if (shownV && Math.abs(v - shownV) > 0.15) swap(num, v); else setText(num, v);
+      const L = LV.find(l => l[0].toFixed(1) === v);
+      p0.innerHTML = `P0 ${(L ? L[1] : v * 101.325).toFixed(1)} kPa<br>Pamb 101.3 kPa`;
+      shownV = v;
     };
     const vTick = () => {
       if (vSet !== set || vid.readyState < 2) return;
@@ -827,7 +800,7 @@ html.modal{overflow:hidden}
       vMode = false; vOn = false; cv.hidden = true; clearTimeout(vDog); vDog = 0;
       try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch (e) {}
       num.setAttribute('aria-live', 'polite');
-      show(cur, true);
+      show(cur);
       startLevels();
     };
     const vLoad = t => {
