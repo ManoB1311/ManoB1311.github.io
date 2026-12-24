@@ -1138,8 +1138,11 @@ html,body{margin:0;background:#f0f0f0;color:#1a1a1a}
 body{font:13px/1.45 Helvetica,Arial,sans-serif;padding:12px 12px 14px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
 .bar label{font-weight:bold}
+.bar .pair{display:inline-flex;align-items:center;gap:10px}
 .bar input{width:5.2em;padding:5px 7px;border:1px solid #a9a9a9;border-radius:3px;background:#fff;color:#000;font:15px Menlo,Consolas,"Courier New",monospace;letter-spacing:.08em}
-.bar input.alpha{width:6.4em;letter-spacing:0;font-size:14px}
+.bar input.alpha,.bar input.re{letter-spacing:0;font-size:14px}
+.bar input.alpha{width:6.4em}
+.bar input.re{width:7.6em}
 .bar input.alpha::placeholder{color:#8a8a8a}
 .bar .deg{margin-left:-6px}
 .bar input:focus{outline:2px solid #0072bd;outline-offset:0;border-color:#0072bd}
@@ -1158,13 +1161,15 @@ canvas{display:block;width:100%}
 .note{margin:12px 2px 0;font-size:12px;color:#555}
 </style></head><body>
 <div class="bar">
-  <label for="naca">NACA</label>
-  <input id="naca" type="text" value="4412" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="nacaHint">
-  <label for="alpha">&alpha;</label>
-  <input id="alpha" class="alpha" type="text" maxlength="6" inputmode="decimal" placeholder="optional" autocomplete="off" spellcheck="false" aria-describedby="nacaHint"><span class="deg">&deg;</span>
+  <span class="pair"><label for="naca">NACA</label>
+  <input id="naca" type="text" value="4412" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="nacaHint"></span>
+  <span class="pair"><label for="alpha">&alpha;</label>
+  <input id="alpha" class="alpha" type="text" maxlength="6" inputmode="decimal" placeholder="optional" autocomplete="off" spellcheck="false" aria-describedby="nacaHint"><span class="deg">&deg;</span></span>
+  <span class="pair"><label for="re">Re</label>
+  <input id="re" class="re" type="text" value="1000000" maxlength="14" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="nacaHint"></span>
   <button id="run" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="#2e9e3a"/></svg>Run</button>
   <span class="status" id="status" aria-live="polite">Ready</span>
-  <span class="status" id="nacaHint">Any 4-digit NACA airfoil. Add an angle of attack to run it along with 0&deg;, 10&deg; and 20&deg;.</span>
+  <span class="status" id="nacaHint">Any 4-digit NACA airfoil. Add an angle of attack to run it along with 0&deg;, 10&deg; and 20&deg;. Re only changes the friction drag.</span>
 </div>
 <section class="win"><h2>Command Window</h2><pre class="cw" id="cw"></pre></section>
 <div class="figs">
@@ -1176,10 +1181,11 @@ canvas{display:block;width:100%}
   <section class="win"><h2>Figure 6</h2><canvas id="f6" role="img" aria-label="Lift coefficient against angle of attack, panel method and thin airfoil theory"></canvas></section>
   <section class="win" id="w8" hidden><h2>Figure 8</h2><canvas id="f8" role="img" aria-label="Vortex strength distribution at the added angle of attack"></canvas></section>
 </div>
-<p class="note">Figure 7 and the XFOIL lines of the Command Window come from MIT's XFOIL program, which can't run in a browser, so the script stops before its XFOIL section here.</p>
+<p class="note">Figure 7 and the XFOIL lines of the Command Window come from MIT's XFOIL program, which can't run in a browser, so the script stops before its XFOIL section here. The drag lines are an addition. The script works in nondimensional units (V<sub>&infin;</sub> = 1, chord = 1), so Re doesn't change the panel results, only the friction drag.</p>
 <script>
 /* CORE START: a line-for-line port of Emanuel Boutros's MATLAB script v3final.m (AEE 342, Project 3).
-   The only change is the airfoil input: m, p and t come from a NACA 4-digit code instead of being fixed to 4412.
+   Additions: the airfoil input (m, p and t come from a NACA 4-digit code instead of being fixed to 4412),
+   an optional fourth angle of attack, and a drag estimate (pressureDrag and frictionDrag below).
    Steps are split into small functions so the page can show progress while it runs. */
 var PANELS = 1000, V_FREESTREAM = 1, CHORD = 1;
 
@@ -1315,6 +1321,25 @@ function solveAlpha(g, LU, piv, alpha) {
   for (i = 0; i < N; i++) { V[i] = lambda[i]; Cp[i] = 1 - Math.pow(V[i] / V_FREESTREAM, 2); }
   for (i = 0; i < N; i++) circ += lambda_raw[i] * g.S[i];
   return { lambda_raw: lambda_raw, lambda: lambda, Cp: Cp, Gamma: circ, Cl: 2 * circ / (V_FREESTREAM * CHORD) };
+}
+
+// Drag (an addition to the script). Pressure drag: Cp around the panels into normal and axial force
+// coefficients, rotated by alpha (Anderson). Panels past x/c = xmax are left out: the trailing-edge
+// artifact the script also crops in its figures. In inviscid flow the true value is zero.
+function pressureDrag(g, Cp, alpha, xmax) {
+  var ca = 0, cn = 0;
+  for (var i = 0; i < PANELS; i++) {
+    if (g.x[i] > xmax) continue;
+    ca -= Cp[i] * g.S[i] * Math.cos(g.beta[i]);      // axial (along the chord)
+    cn -= Cp[i] * g.S[i] * Math.sin(g.beta[i]);      // normal
+  }
+  return { cd: cn * Math.sin(alpha) + ca * Math.cos(alpha), cl: cn * Math.cos(alpha) - ca * Math.sin(alpha) };
+}
+// Friction drag from flat-plate formulas on both surfaces, times Hoerner's thickness form factor.
+// Laminar (Blasius) below Re = 5e5; above it turbulent with a laminar start (Prandtl-Schlichting).
+function frictionDrag(Re, t) {
+  var laminar = Re < 5e5, cf = laminar ? 1.328 / Math.sqrt(Re) : 0.074 / Math.pow(Re, 0.2) - 1742 / Re;
+  return { cd: 2 * cf * (1 + 2 * t + 60 * Math.pow(t, 4)), cf: cf, laminar: laminar };
 }
 
 // %% Thin Airfoil Theory comparison: alpha_L0 by trapz over theta (n_int = 1000)
@@ -1731,7 +1756,7 @@ function colorbar(fig, pos, clim, ticks, label) {
 }
 /* PLOT END */
 
-/* APP START: runs the script and draws Figures 1-6 and the Command Window output */
+/* APP START: runs the script and draws Figures 1-6 (and 8) and the Command Window output, with the drag lines at the end */
 var $ = function (id) { return document.getElementById(id); };
 var STATE = null, BUSY = false;
 var POS = [0.1300, 0.1100, 0.7750, 0.8150];                                    // default axes position
@@ -1845,6 +1870,26 @@ function commandWindow(lines, err) {
   if (err) { var e = document.createElement('span'); e.className = 'err'; e.textContent = err; cw.appendChild(e); }
 }
 
+// Drag (an addition to the script): Re box -> number. Accepts 1000000, 1,000,000, 1e6 or 10^6.
+function parseRe(txt) {
+  var s = txt.replace(/[,_\\s]/g, ''), m = /^10\\^(\\d+(?:\\.\\d+)?)$/.exec(s);
+  var Re = m ? Math.pow(10, +m[1]) : (/^\\+?(\\d+\\.?\\d*|\\.\\d+)([eE][+-]?\\d+)?$/.test(s) ? Number(s) : NaN);
+  if (!isFinite(Re)) return { error: 'Enter the Reynolds number, for example 1000000 or 1e6.' };
+  if (Re < 1e3 || Re > 1e8) return { error: 'Enter a Reynolds number from 1000 to 100000000 (1e3 to 1e8).' };
+  return { Re: Re, text: String(Number(Re.toPrecision(7))) };
+}
+function dragLines(S) {
+  var f = frictionDrag(S.Re, S.t), out = ['', 'Drag at Re = ' + S.ReText];
+  S.alphas.forEach(function (a, k) {
+    out.push('alpha = ' + fmtAlpha(a) + ' deg:  Cd (pressure) = ' + sprintfS(S.cdp[k]) + ',  Cd (friction) = ' + f.cd.toFixed(6));
+  });
+  out.push("Cd (pressure): Cp over the panels to x/c = 0.99; 0 in theory (inviscid flow, d'Alembert's paradox)",
+           'Cd (friction): flat plate on both sides, 2*Cf*(1 + 2(t/c) + 60(t/c)^4), Cf = ' +
+           (f.laminar ? '1.328/sqrt(Re) (laminar below Re = 5e5)' : '0.074/Re^0.2 - 1742/Re'));
+  if (S.t > 0.25) out.push('The thickness factor is meant for t/c up to about 0.25.');
+  return out;
+}
+
 async function runScript() {
   if (BUSY) return;
   var code = $('naca').value.trim(), P = parseNACA(code);
@@ -1857,6 +1902,13 @@ async function runScript() {
     if (ALPHAS.indexOf(extra) >= 0) extra = null;      // 0, 10 and 20 are already in the script
   }
   var alphas = extra === null ? ALPHAS.slice() : ALPHAS.concat([extra]);
+  var RE = parseRe($('re').value);
+  if (RE.error) { commandWindow([], 'Error: ' + RE.error); setStatus('Ready'); report(); return; }
+  // Only Re changed since the last finished run: the panel results don't depend on it, so just redo the drag lines.
+  if (STATE && STATE.outBase && STATE.code === code && STATE.alphas.join() === alphas.join() && (STATE.Re !== RE.Re || $('cw').querySelector('.err'))) {
+    STATE.Re = RE.Re; STATE.ReText = RE.text;
+    commandWindow(STATE.outBase.concat(dragLines(STATE))); setStatus('Ready (drag updated)'); report(); return;
+  }
   $('w8').hidden = extra === null;
   BUSY = true; $('run').disabled = true;
   var t0 = performance.now(), N = PANELS, prog = function (f) { setStatus('Busy ' + Math.round(f * 100) + '%'); };
@@ -1870,7 +1922,8 @@ async function runScript() {
     for (i = 0; i < N; i += 40) { luColumns(I, piv, i, Math.min(N, i + 40)); prog(0.04 + 0.14 * (i + 40) / N); await yieldNow(); }
     var res = alphas.map(function (a) { return solveAlpha(g, I, piv, a === 0 ? 0 : a * (Math.PI / 180)); });
     var out = alphas.map(function (a, k) { return 'alpha = ' + fmtAlpha(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl = ' + sprintfS(res[k].Cl); });
-    STATE = { code: code, g: g, res: res, alphas: alphas };
+    STATE = { code: code, g: g, res: res, alphas: alphas, t: P.t, Re: RE.Re, ReText: RE.text,
+              cdp: res.map(function (R, k) { return pressureDrag(g, R.Cp, alphas[k] * (Math.PI / 180), 0.99).cd; }) };
     commandWindow(out); drawAll(); await yieldNow();
     // velocity matrices for alpha = 0, 10, 20 (and the extra angle)
     var grid = velocityGrid(), F = alphas.map(function (a) { return initField(grid, a * Math.PI / 180); }), lam = res.map(function (R) { return R.lambda; });
@@ -1885,7 +1938,8 @@ async function runScript() {
       out.push('alpha = ' + fmtAlpha(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl (panel) = ' + sprintfS(res[k].Cl) +
                ',  Cl (Thin Airfoil Theory) = ' + sprintfS(2 * Math.PI * (a - aL0) * Math.PI / 180));
     });
-    commandWindow(out); drawAll();
+    STATE.outBase = out.slice();
+    commandWindow(out.concat(dragLines(STATE))); drawAll();
     setStatus('Ready (' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)');
   } catch (e) {
     commandWindow([], 'Error: ' + (e && e.message ? e.message : e)); setStatus('Ready');
@@ -1896,6 +1950,7 @@ async function runScript() {
 $('run').addEventListener('click', runScript);
 $('naca').addEventListener('keydown', function (e) { if (e.key === 'Enter') runScript(); });
 $('alpha').addEventListener('keydown', function (e) { if (e.key === 'Enter') runScript(); });
+$('re').addEventListener('keydown', function (e) { if (e.key === 'Enter') runScript(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { try { parent.postMessage({ type: 'solver-close' }, '*'); } catch (_) {} } });
 var rz = null;
 addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (STATE) drawAll(); else blanks(3); report(); }, 150); });
