@@ -1462,14 +1462,13 @@ function autoTicks(lo, hi, maxT) {
   }
   return { lim: [lo, hi], step: (hi - lo) / 4 };
 }
-function ticksWithin(lim, maxT) {   // ticks for fixed limits
-  var r = autoTicks(lim[0], lim[1], maxT), st = r.step;
-  while (true) {
-    var a = Math.ceil(lim[0] / st - 1e-9), b = Math.floor(lim[1] / st + 1e-9), t = [];
-    for (var k = a; k <= b; k++) t.push(k * st);
-    if (t.length <= maxT || st > 1e9) return { ticks: t, step: st };
-    st = nextStep(st);
+function ticksWithin(lim, maxT) {   // ticks for fixed limits: the smallest nice step with at most maxT ticks inside
+  var e = Math.floor(Math.log10((lim[1] - lim[0]) / maxT)) - 1;
+  for (var k = 0; k < 10; k++) for (var s = 0; s < 3; s++) {
+    var st = [1, 2, 5][s] * Math.pow(10, e + k), t = tickList(lim, st);
+    if (t.length <= maxT) return { ticks: t, step: st };
   }
+  return { ticks: [lim[0], lim[1]], step: lim[1] - lim[0] };
 }
 function nextStep(st) { var e = Math.pow(10, Math.floor(Math.log10(st) + 1e-9)), m = Math.round(st / e); return (m === 1 ? 2 : m === 2 ? 5 : 10) * e; }
 function tickList(lim, st) { var a = Math.ceil(lim[0] / st - 1e-9), b = Math.floor(lim[1] / st + 1e-9), t = []; for (var k = a; k <= b; k++) t.push(k * st); return t; }
