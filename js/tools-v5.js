@@ -1179,9 +1179,9 @@ canvas{display:block;width:100%}
   <section class="win"><h2>Figure 4</h2><canvas id="f4" role="img" aria-label="Pressure distribution at 0, 10 and 20 degrees"></canvas></section>
   <section class="win wide"><h2>Figure 5</h2><canvas id="f5" role="img" aria-label="Velocity magnitude and streamlines at 0, 10 and 20 degrees"></canvas></section>
   <section class="win"><h2>Figure 6</h2><canvas id="f6" role="img" aria-label="Lift coefficient against angle of attack, panel method and thin airfoil theory"></canvas></section>
-  <section class="win" id="w8" hidden><h2>Figure 8</h2><canvas id="f8" role="img" aria-label="Vortex strength distribution at the added angle of attack"></canvas></section>
+  <section class="win" id="w7" hidden><h2>Figure 7</h2><canvas id="f7" role="img" aria-label="Vortex strength distribution at the added angle of attack"></canvas></section>
 </div>
-<p class="note">Figure 7 and the XFOIL lines of the Command Window come from MIT's XFOIL program, which can't run in a browser, so the script stops before its XFOIL section here. The drag lines are an addition. The script works in nondimensional units (V<sub>&infin;</sub> = 1, chord = 1), so Re doesn't change the panel results, only the friction drag.</p>
+<p class="note">The drag lines are an addition. The script works in nondimensional units (V<sub>&infin;</sub> = 1, chord = 1), so Re doesn't change the panel results, only the friction drag.</p>
 <script>
 /* CORE START: a line-for-line port of Emanuel Boutros's MATLAB script v3final.m (AEE 342, Project 3).
    Additions: the airfoil input (m, p and t come from a NACA 4-digit code instead of being fixed to 4412),
@@ -1756,7 +1756,7 @@ function colorbar(fig, pos, clim, ticks, label) {
 }
 /* PLOT END */
 
-/* APP START: runs the script and draws Figures 1-6 (and 8) and the Command Window output, with the drag lines at the end */
+/* APP START: runs the script and draws Figures 1-6 (and 7) and the Command Window output, with the drag lines at the end */
 var $ = function (id) { return document.getElementById(id); };
 var STATE = null, BUSY = false;
 var POS = [0.1300, 0.1100, 0.7750, 0.8150];                                    // default axes position
@@ -1858,12 +1858,12 @@ function drawCl() {
 }
 function drawAll() {
   if (!STATE) return;
-  if (STATE.res) { drawVortex('f1', 0); drawVortex('f2', 1); drawVortex('f3', 2); drawCp(); if (STATE.alphas.length > 3) drawVortex('f8', 3); }
+  if (STATE.res) { drawVortex('f1', 0); drawVortex('f2', 1); drawVortex('f3', 2); drawCp(); if (STATE.alphas.length > 3) drawVortex('f7', 3); }
   if (STATE.F) drawField();
   if (STATE.aL0 !== undefined) drawCl();
   report();
 }
-function blanks(n) { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blankField(n); blank('f6', 0.75); if (n > 3) blank('f8', 0.75); }
+function blanks(n) { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blankField(n); blank('f6', 0.75); if (n > 3) blank('f7', 0.75); }
 
 function commandWindow(lines, err) {
   var cw = $('cw'); cw.textContent = lines.join('\\n');
@@ -1909,7 +1909,7 @@ async function runScript() {
     STATE.Re = RE.Re; STATE.ReText = RE.text;
     commandWindow(STATE.outBase.concat(dragLines(STATE))); setStatus('Ready (drag updated)'); report(); return;
   }
-  $('w8').hidden = extra === null;
+  $('w7').hidden = extra === null;
   BUSY = true; $('run').disabled = true;
   var t0 = performance.now(), N = PANELS, prog = function (f) { setStatus('Busy ' + Math.round(f * 100) + '%'); };
   STATE = null; commandWindow([]); blanks(alphas.length); prog(0); await yieldNow();
