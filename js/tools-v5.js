@@ -1726,7 +1726,6 @@ function colorbar(fig, pos, clim, ticks, label) {
 var $ = function (id) { return document.getElementById(id); };
 var STATE = null, BUSY = false;
 var POS = [0.1300, 0.1100, 0.7750, 0.8150];                                    // default axes position
-var SUBPOS = [[0.1300, 0.1100, 0.2134, 0.8150], [0.4108, 0.1100, 0.2134, 0.8150], [0.6916, 0.1100, 0.2134, 0.8150]];
 var ALPHAS = [0, 10, 20];
 
 function sprintfS(v) { return (v < 0 || (v === 0 && 1 / v < 0) ? '-' : '+') + Math.abs(v).toFixed(6); }
@@ -1763,12 +1762,34 @@ function drawCp() {
     title: 'NACA ' + S.code + ' Pressure Distribution', xlabel: 'x/c', ylabel: '-C_p'
   });
 }
-// Figure 5: NACA xxxx Velocity Field, three subplots, contourf + streamslice + fill, one shared colorbar
+// Figure 5: NACA xxxx Velocity Field, three subplots, contourf + streamslice + fill, one shared colorbar.
+// The plots fill the figure (compact spacing, like tiledlayout 'compact'): side by side on wide screens,
+// stacked on narrow ones, with the colorbar beside them.
+var F5 = { L: 48, G: 46, R: 82, T: 56, B: 44, GV: 64, wideMin: 560 };
+function fieldLayout(css, fixedW, fixedH) {
+  var W, pw, ph, H, k, tiles = [], cb, off = 0;
+  if (fixedW || css >= F5.wideMin) {
+    W = fixedW || Math.max(css, 700);
+    pw = (W - F5.L - F5.R - 2 * F5.G) / 3; ph = pw / 1.25; H = F5.T + ph + F5.B;
+    if (fixedH) { off = Math.max(0, (fixedH - H) / 2); H = fixedH; }
+    for (k = 0; k < 3; k++) tiles.push({ x: F5.L + k * (pw + F5.G), y: F5.T + off, w: pw, h: ph });
+    cb = { x: F5.L + 3 * pw + 2 * F5.G + 14, y: F5.T + off, w: 14, h: ph };
+  } else {
+    W = Math.max(css, 420); pw = W - F5.L - F5.R; ph = pw / 1.25; H = F5.T + 3 * ph + 2 * F5.GV + F5.B;
+    for (k = 0; k < 3; k++) tiles.push({ x: F5.L, y: F5.T + k * (ph + F5.GV), w: pw, h: ph });
+    cb = { x: F5.L + pw + 14, y: F5.T, w: 14, h: 3 * ph + 2 * F5.GV };
+  }
+  return { W: W, H: H, tiles: tiles, cb: cb, top: off };
+}
+function normPos(fig, t) { return [t.x / fig.w, (fig.h - t.y - t.h) / fig.h, t.w / fig.w, t.h / fig.h]; }
+function fieldCss() { return Math.max(200, Math.floor($('f5').parentNode.clientWidth)); }
+function blankField() { var css = fieldCss(), lay = fieldLayout(css); makeFig($('f5'), lay.W, lay.H, css); }
 function drawField(ov) {
-  var S = STATE, s = ov || canvasSize('f5', 0.42, 220, 700), fig = makeFig(s.c, s.w, s.h, s.css);
-  for (var k = 0; k < 3; k++) (function (k) {
+  var S = STATE, c = ov ? ov.c : $('f5'), css = ov ? ov.css : fieldCss();
+  var lay = fieldLayout(css, ov && ov.w, ov && ov.h), fig = makeFig(c, lay.W, lay.H, css);
+  lay.tiles.forEach(function (t, k) {
     axes2d(fig, {
-      pos: SUBPOS[k], equal: true, xlim: [-0.5, 2.0], ylim: [-1.0, 1.0],
+      pos: normPos(fig, t), equal: true, xlim: [-0.5, 2.0], ylim: [-1.0, 1.0],
       title: '\\\\alpha = ' + ALPHAS[k] + '\\u00b0', xlabel: 'x/c', ylabel: 'y/c',
       under: function (ctx, sx, sy, r) {
         contourfImage(ctx, r, S.grid, S.F[k].Vmag, 100, [0, 1.5]);
@@ -1778,9 +1799,9 @@ function drawField(ov) {
         ctx.closePath(); ctx.fill(); ctx.stroke();
       }
     });
-  })(k);
-  colorbar(fig, [0.92, 0.15, 0.02, 0.7], [0, 1.5], [0, 0.313, 0.626, 0.939, 1.252], '|V|');
-  tex(fig.ctx, 'NACA ' + S.code + ' Velocity Field (Panels = ' + PANELS + ')', fig.w / 2, 20, { size: 12, align: 'center', color: '#000' });
+  });
+  colorbar(fig, normPos(fig, lay.cb), [0, 1.5], [0, 0.313, 0.626, 0.939, 1.252], '|V|');
+  tex(fig.ctx, 'NACA ' + S.code + ' Velocity Field (Panels = ' + PANELS + ')', fig.w / 2, lay.top + 20, { size: 12, align: 'center', color: '#000' });
 }
 // Figure 6: NACA xxxx: C_l vs alpha
 function drawCl() {
@@ -1802,7 +1823,7 @@ function drawAll() {
   if (STATE.aL0 !== undefined) drawCl();
   report();
 }
-function blanks() { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blank('f5', 0.42, 220, 700); blank('f6', 0.75); }
+function blanks() { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blankField(); blank('f6', 0.75); }
 
 function commandWindow(lines, err) {
   var cw = $('cw'); cw.textContent = lines.join('\\n');
