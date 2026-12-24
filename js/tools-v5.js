@@ -1139,6 +1139,9 @@ body{font:13px/1.45 Helvetica,Arial,sans-serif;padding:12px 12px 14px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
 .bar label{font-weight:bold}
 .bar input{width:5.2em;padding:5px 7px;border:1px solid #a9a9a9;border-radius:3px;background:#fff;color:#000;font:15px Menlo,Consolas,"Courier New",monospace;letter-spacing:.08em}
+.bar input.alpha{width:6.4em;letter-spacing:0;font-size:14px}
+.bar input.alpha::placeholder{color:#8a8a8a}
+.bar .deg{margin-left:-6px}
 .bar input:focus{outline:2px solid #0072bd;outline-offset:0;border-color:#0072bd}
 .bar button{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid #a9a9a9;border-radius:3px;background:linear-gradient(#fdfdfd,#e8e8e8);color:#000;font:13px Helvetica,Arial,sans-serif;cursor:pointer}
 .bar button:hover{border-color:#7a7a7a}
@@ -1157,9 +1160,11 @@ canvas{display:block;width:100%}
 <div class="bar">
   <label for="naca">NACA</label>
   <input id="naca" type="text" value="4412" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="nacaHint">
+  <label for="alpha">&alpha;</label>
+  <input id="alpha" class="alpha" type="text" maxlength="6" inputmode="decimal" placeholder="optional" autocomplete="off" spellcheck="false" aria-describedby="nacaHint"><span class="deg">&deg;</span>
   <button id="run" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="#2e9e3a"/></svg>Run</button>
   <span class="status" id="status" aria-live="polite">Ready</span>
-  <span class="status" id="nacaHint">Any 4-digit NACA airfoil.</span>
+  <span class="status" id="nacaHint">Any 4-digit NACA airfoil. Add an angle of attack to run it along with 0&deg;, 10&deg; and 20&deg;.</span>
 </div>
 <section class="win"><h2>Command Window</h2><pre class="cw" id="cw"></pre></section>
 <div class="figs">
@@ -1169,6 +1174,7 @@ canvas{display:block;width:100%}
   <section class="win"><h2>Figure 4</h2><canvas id="f4" role="img" aria-label="Pressure distribution at 0, 10 and 20 degrees"></canvas></section>
   <section class="win wide"><h2>Figure 5</h2><canvas id="f5" role="img" aria-label="Velocity magnitude and streamlines at 0, 10 and 20 degrees"></canvas></section>
   <section class="win"><h2>Figure 6</h2><canvas id="f6" role="img" aria-label="Lift coefficient against angle of attack, panel method and thin airfoil theory"></canvas></section>
+  <section class="win" id="w8" hidden><h2>Figure 8</h2><canvas id="f8" role="img" aria-label="Vortex strength distribution at the added angle of attack"></canvas></section>
 </div>
 <p class="note">Figure 7 and the XFOIL lines of the Command Window come from MIT's XFOIL program, which can't run in a browser, so the script stops before its XFOIL section here.</p>
 <script>
@@ -1339,12 +1345,14 @@ function initField(grid, alpha) {
 }
 function addPanels(grid, g, fields, lambdas, j0, j1) {
   var xg = grid.xg, yg = grid.yg, NX = grid.nx, NY = grid.ny, inv4pi = 1 / (4 * Math.PI), inv2pi = 1 / (2 * Math.PI);
-  var X = g.X, Y = g.Y, La = lambdas[0], Lb = lambdas[1], Lc = lambdas[2];
+  var X = g.X, Y = g.Y, four = fields.length > 3;
+  var La = lambdas[0], Lb = lambdas[1], Lc = lambdas[2], Ld = four ? lambdas[3] : La;
   var U0 = fields[0].U, V0 = fields[0].V, U1 = fields[1].U, V1 = fields[1].V, U2 = fields[2].U, V2 = fields[2].V;
+  var U3 = four ? fields[3].U : null, V3 = four ? fields[3].V : null;
   for (var j = j0; j < j1; j++) {
     var xs = X[j], ys = Y[j], tx = X[j + 1] - xs, ty = Y[j + 1] - ys, L = Math.sqrt(tx * tx + ty * ty);
     tx /= L; ty /= L;                                   // tj; nj = [tj(2), -tj(1)] = [ty, -tx]
-    var l0 = La[j], l1 = Lb[j], l2 = Lc[j];
+    var l0 = La[j], l1 = Lb[j], l2 = Lc[j], l3 = Ld[j];
     for (var iy = 0; iy < NY; iy++) {
       var dy = yg[iy] - ys, base = iy * NX, dyt = dy * ty, dytx = dy * tx;
       for (var ix = 0; ix < NX; ix++) {
@@ -1356,6 +1364,7 @@ function addPanels(grid, g, fields, lambdas, j0, j1) {
         U0[k] += l0 * vr; V0[k] -= l0 * ur;              // u_j = v_raw, v_j = -u_raw
         U1[k] += l1 * vr; V1[k] -= l1 * ur;
         U2[k] += l2 * vr; V2[k] -= l2 * ur;
+        if (four) { U3[k] += l3 * vr; V3[k] -= l3 * ur; }  // the visitor's extra angle
       }
     }
   }
@@ -1396,7 +1405,7 @@ function inPolygon(px, py, X, Y) {
 var FONT = 'Helvetica, Arial, sans-serif', AXC = 'rgb(38,38,38)', GRIDC = 'rgba(38,38,38,0.15)';
 var C_BLUE1 = 'rgb(0,114,189)', C_ORANGE = 'rgb(217,83,25)';     // default colors 1 and 2
 var HAIR = 0.5; // set per figure to one device pixel
-var C_K = 'rgb(0,0,0)', C_B = 'rgb(0,0,255)', C_R = 'rgb(255,0,0)'; // 'k', 'b', 'r'
+var C_K = 'rgb(0,0,0)', C_B = 'rgb(0,0,255)', C_R = 'rgb(255,0,0)', C_G = 'rgb(0,255,0)'; // 'k', 'b', 'r', 'g'
 var TEXSYM = { alpha: '\\u03b1', gamma: '\\u03b3', circ: '\\u00b0', beta: '\\u03b2', theta: '\\u03b8', lambda: '\\u03bb' };
 
 // A figure drawn in w x h logical pixels (MATLAB's pixel sizes) and shown cssW pixels wide;
@@ -1726,10 +1735,11 @@ function colorbar(fig, pos, clim, ticks, label) {
 var $ = function (id) { return document.getElementById(id); };
 var STATE = null, BUSY = false;
 var POS = [0.1300, 0.1100, 0.7750, 0.8150];                                    // default axes position
-var ALPHAS = [0, 10, 20];
+var ALPHAS = [0, 10, 20];   // the script's three angles; STATE.alphas adds the visitor's optional fourth
 
 function sprintfS(v) { return (v < 0 || (v === 0 && 1 / v < 0) ? '-' : '+') + Math.abs(v).toFixed(6); }
 function pad2(n) { return (n < 10 ? ' ' : '') + n; }
+function fmtAlpha(a) { return Number.isInteger(a) && a >= 0 && a < 100 ? pad2(a) : String(a); }   // %2d for the script's angles
 function setStatus(s) { $('status').textContent = s; }
 function yieldNow() { return new Promise(function (res) { setTimeout(res, 0); }); }
 function report() { try { parent.postMessage({ type: 'solver-height', h: document.documentElement.scrollHeight }, '*'); } catch (e) {} }
@@ -1749,16 +1759,16 @@ function drawVortex(id, k) {
       { x: S.g.x.subarray(half), y: R.lambda.subarray(half), color: C_BLUE1, lw: 1.5, name: 'Upper Surface' },
       { x: S.g.x.subarray(0, half), y: R.lambda.subarray(0, half), color: C_ORANGE, lw: 1.5, name: 'Lower Surface' }
     ],
-    title: 'NACA ' + S.code + ' Vortex Strength Distribution (\\\\alpha = ' + ALPHAS[k] + '^\\\\circ, Panels = ' + PANELS + ')',
+    title: 'NACA ' + S.code + ' Vortex Strength Distribution (\\\\alpha = ' + S.alphas[k] + '^\\\\circ, Panels = ' + PANELS + ')',
     xlabel: 'x/c', ylabel: 'Vortex Strength (\\\\gamma)'
   });
 }
 // Figure 4: NACA xxxx Pressure Distribution
 function drawCp() {
-  var S = STATE, s = canvasSize('f4', 0.75), fig = makeFig(s.c, s.w, s.h, s.css), colors = [C_K, C_B, C_R];
+  var S = STATE, s = canvasSize('f4', 0.75), fig = makeFig(s.c, s.w, s.h, s.css), colors = [C_K, C_B, C_R, C_G];
   axes2d(fig, {
     pos: POS, grid: true, legend: 'best', xlim: [0, 0.98],
-    series: S.res.map(function (R, k) { return { x: S.g.x, y: R.Cp.map(function (v) { return -v; }), color: colors[k], lw: 1.5, name: '\\\\alpha = ' + ALPHAS[k] + '^\\\\circ' }; }),
+    series: S.res.map(function (R, k) { return { x: S.g.x, y: R.Cp.map(function (v) { return -v; }), color: colors[k], lw: 1.5, name: '\\\\alpha = ' + S.alphas[k] + '^\\\\circ' }; }),
     title: 'NACA ' + S.code + ' Pressure Distribution', xlabel: 'x/c', ylabel: '-C_p'
   });
 }
@@ -1766,31 +1776,36 @@ function drawCp() {
 // The plots fill the figure (compact spacing, like tiledlayout 'compact'): side by side on wide screens,
 // stacked on narrow ones, with the colorbar beside them.
 var F5 = { L: 48, G: 46, R: 82, T: 56, B: 44, GV: 64, wideMin: 560 };
-function fieldLayout(css, fixedW, fixedH) {
+function fieldLayout(css, fixedW, fixedH, n) {
   var W, pw, ph, H, k, tiles = [], cb, off = 0;
-  if (fixedW || css >= F5.wideMin) {
+  n = n || 3;
+  if (n === 4 && !fixedW && css >= F5.wideMin) {        // four angles: a 2 x 2 grid
+    W = Math.max(css, 700); pw = (W - F5.L - F5.R - F5.G) / 2; ph = pw / 1.25; H = F5.T + 2 * ph + F5.GV + F5.B;
+    for (k = 0; k < 4; k++) tiles.push({ x: F5.L + (k % 2) * (pw + F5.G), y: F5.T + Math.floor(k / 2) * (ph + F5.GV), w: pw, h: ph });
+    cb = { x: F5.L + 2 * pw + F5.G + 14, y: F5.T, w: 14, h: 2 * ph + F5.GV };
+  } else if (fixedW || css >= F5.wideMin) {
     W = fixedW || Math.max(css, 700);
     pw = (W - F5.L - F5.R - 2 * F5.G) / 3; ph = pw / 1.25; H = F5.T + ph + F5.B;
     if (fixedH) { off = Math.max(0, (fixedH - H) / 2); H = fixedH; }
     for (k = 0; k < 3; k++) tiles.push({ x: F5.L + k * (pw + F5.G), y: F5.T + off, w: pw, h: ph });
     cb = { x: F5.L + 3 * pw + 2 * F5.G + 14, y: F5.T + off, w: 14, h: ph };
   } else {
-    W = Math.max(css, 420); pw = W - F5.L - F5.R; ph = pw / 1.25; H = F5.T + 3 * ph + 2 * F5.GV + F5.B;
-    for (k = 0; k < 3; k++) tiles.push({ x: F5.L, y: F5.T + k * (ph + F5.GV), w: pw, h: ph });
-    cb = { x: F5.L + pw + 14, y: F5.T, w: 14, h: 3 * ph + 2 * F5.GV };
+    W = Math.max(css, 420); pw = W - F5.L - F5.R; ph = pw / 1.25; H = F5.T + n * ph + (n - 1) * F5.GV + F5.B;
+    for (k = 0; k < n; k++) tiles.push({ x: F5.L, y: F5.T + k * (ph + F5.GV), w: pw, h: ph });
+    cb = { x: F5.L + pw + 14, y: F5.T, w: 14, h: n * ph + (n - 1) * F5.GV };
   }
   return { W: W, H: H, tiles: tiles, cb: cb, top: off };
 }
 function normPos(fig, t) { return [t.x / fig.w, (fig.h - t.y - t.h) / fig.h, t.w / fig.w, t.h / fig.h]; }
 function fieldCss() { return Math.max(200, Math.floor($('f5').parentNode.clientWidth)); }
-function blankField() { var css = fieldCss(), lay = fieldLayout(css); makeFig($('f5'), lay.W, lay.H, css); }
+function blankField(n) { var css = fieldCss(), lay = fieldLayout(css, 0, 0, n); makeFig($('f5'), lay.W, lay.H, css); }
 function drawField(ov) {
   var S = STATE, c = ov ? ov.c : $('f5'), css = ov ? ov.css : fieldCss();
-  var lay = fieldLayout(css, ov && ov.w, ov && ov.h), fig = makeFig(c, lay.W, lay.H, css);
+  var lay = fieldLayout(css, ov && ov.w, ov && ov.h, S.F.length), fig = makeFig(c, lay.W, lay.H, css);
   lay.tiles.forEach(function (t, k) {
     axes2d(fig, {
       pos: normPos(fig, t), equal: true, xlim: [-0.5, 2.0], ylim: [-1.0, 1.0],
-      title: '\\\\alpha = ' + ALPHAS[k] + '\\u00b0', xlabel: 'x/c', ylabel: 'y/c',
+      title: '\\\\alpha = ' + S.alphas[k] + '\\u00b0', xlabel: 'x/c', ylabel: 'y/c',
       under: function (ctx, sx, sy, r) {
         contourfImage(ctx, r, S.grid, S.F[k].Vmag, 100, [0, 1.5]);
         drawStreamslice(ctx, sx, sy, S.lines[k], 0.2, C_BLUE1);
@@ -1811,19 +1826,19 @@ function drawCl() {
     pos: POS, grid: true, legend: 'best',
     series: [
       { x: aT, y: cT, color: C_B, lw: 1.5, name: 'Thin Airfoil Theory' },
-      { x: [0, 10, 20], y: S.res.map(function (R) { return R.Cl; }), color: C_K, marker: 'o', ms: 10, line: false, name: 'Panel Method' }
+      { x: S.alphas, y: S.res.map(function (R) { return R.Cl; }), color: C_K, marker: 'o', ms: 10, line: false, name: 'Panel Method' }
     ],
     title: 'NACA ' + S.code + ': C_l vs \\\\alpha', xlabel: '\\\\alpha (degrees)', ylabel: 'C_l'
   });
 }
 function drawAll() {
   if (!STATE) return;
-  if (STATE.res) { drawVortex('f1', 0); drawVortex('f2', 1); drawVortex('f3', 2); drawCp(); }
+  if (STATE.res) { drawVortex('f1', 0); drawVortex('f2', 1); drawVortex('f3', 2); drawCp(); if (STATE.alphas.length > 3) drawVortex('f8', 3); }
   if (STATE.F) drawField();
   if (STATE.aL0 !== undefined) drawCl();
   report();
 }
-function blanks() { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blankField(); blank('f6', 0.75); }
+function blanks(n) { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blankField(n); blank('f6', 0.75); if (n > 3) blank('f8', 0.75); }
 
 function commandWindow(lines, err) {
   var cw = $('cw'); cw.textContent = lines.join('\\n');
@@ -1834,9 +1849,18 @@ async function runScript() {
   if (BUSY) return;
   var code = $('naca').value.trim(), P = parseNACA(code);
   if (P.error) { commandWindow([], 'Error: ' + P.error); setStatus('Ready'); report(); return; }
+  var at = $('alpha').value.trim().replace(/\\u2212/g, '-'), extra = null;
+  if (at !== '') {
+    extra = Number(at);
+    if (!isFinite(extra) || !/^[-+]?(\\d+\\.?\\d*|\\.\\d+)$/.test(at)) { commandWindow([], 'Error: Enter the extra angle of attack in degrees, for example 5 or -2.5.'); setStatus('Ready'); report(); return; }
+    if (Math.abs(extra) > 45) { commandWindow([], 'Error: Enter an extra angle of attack between -45 and 45 degrees.'); setStatus('Ready'); report(); return; }
+    if (ALPHAS.indexOf(extra) >= 0) extra = null;      // 0, 10 and 20 are already in the script
+  }
+  var alphas = extra === null ? ALPHAS.slice() : ALPHAS.concat([extra]);
+  $('w8').hidden = extra === null;
   BUSY = true; $('run').disabled = true;
   var t0 = performance.now(), N = PANELS, prog = function (f) { setStatus('Busy ' + Math.round(f * 100) + '%'); };
-  STATE = null; commandWindow([]); blanks(); prog(0); await yieldNow();
+  STATE = null; commandWindow([]); blanks(alphas.length); prog(0); await yieldNow();
   try {
     var g = airfoilGeometry(P.m, P.p, P.t), I = [], i;
     for (i = 0; i < N; i++) I.push(new Float64Array(N));
@@ -1844,12 +1868,12 @@ async function runScript() {
     applyKutta(I);
     var piv = new Int32Array(N);
     for (i = 0; i < N; i += 40) { luColumns(I, piv, i, Math.min(N, i + 40)); prog(0.04 + 0.14 * (i + 40) / N); await yieldNow(); }
-    var res = ALPHAS.map(function (a) { return solveAlpha(g, I, piv, a === 0 ? 0 : a * (Math.PI / 180)); });
-    var out = ALPHAS.map(function (a, k) { return 'alpha = ' + pad2(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl = ' + sprintfS(res[k].Cl); });
-    STATE = { code: code, g: g, res: res };
+    var res = alphas.map(function (a) { return solveAlpha(g, I, piv, a === 0 ? 0 : a * (Math.PI / 180)); });
+    var out = alphas.map(function (a, k) { return 'alpha = ' + fmtAlpha(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl = ' + sprintfS(res[k].Cl); });
+    STATE = { code: code, g: g, res: res, alphas: alphas };
     commandWindow(out); drawAll(); await yieldNow();
-    // velocity matrices for alpha = 0, 10, 20
-    var grid = velocityGrid(), F = ALPHAS.map(function (a) { return initField(grid, a * Math.PI / 180); }), lam = res.map(function (R) { return R.lambda; });
+    // velocity matrices for alpha = 0, 10, 20 (and the extra angle)
+    var grid = velocityGrid(), F = alphas.map(function (a) { return initField(grid, a * Math.PI / 180); }), lam = res.map(function (R) { return R.lambda; });
     for (i = 0; i < N; i += 20) { addPanels(grid, g, F, lam, i, Math.min(N, i + 20)); prog(0.18 + 0.78 * (i + 20) / N); await yieldNow(); }
     F.forEach(function (f) { finishField(grid, g, f); });
     STATE.grid = grid; STATE.F = F;
@@ -1857,8 +1881,8 @@ async function runScript() {
     // thin airfoil theory comparison and summary
     var aL0 = thinAirfoil(P.m, P.p); STATE.aL0 = aL0;
     out.push('', 'Thin airfoil alpha_L0 = ' + aL0.toFixed(3) + ' deg', '');
-    ALPHAS.forEach(function (a, k) {
-      out.push('alpha = ' + pad2(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl (panel) = ' + sprintfS(res[k].Cl) +
+    alphas.forEach(function (a, k) {
+      out.push('alpha = ' + fmtAlpha(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl (panel) = ' + sprintfS(res[k].Cl) +
                ',  Cl (Thin Airfoil Theory) = ' + sprintfS(2 * Math.PI * (a - aL0) * Math.PI / 180));
     });
     commandWindow(out); drawAll();
@@ -1871,11 +1895,12 @@ async function runScript() {
 
 $('run').addEventListener('click', runScript);
 $('naca').addEventListener('keydown', function (e) { if (e.key === 'Enter') runScript(); });
+$('alpha').addEventListener('keydown', function (e) { if (e.key === 'Enter') runScript(); });
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { try { parent.postMessage({ type: 'solver-close' }, '*'); } catch (_) {} } });
 var rz = null;
-addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (STATE) drawAll(); else blanks(); report(); }, 150); });
+addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (STATE) drawAll(); else blanks(3); report(); }, 150); });
 if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
-blanks(); report();
+blanks(3); report();
 runScript();
 /* APP END */
 <\/script>

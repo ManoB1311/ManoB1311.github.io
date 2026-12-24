@@ -496,7 +496,7 @@ html.modal{overflow:hidden}
         </figure>
         <h3 id="p1">Panel-method airfoil solver</h3>
         <p class="course-of">Aerodynamics, AEE 342. Runs in your browser.</p>
-        <p class="sum">A vortex panel method written in MATLAB: 1,000 panels with the Kutta condition give the vortex strength, surface pressure, velocity field and lift at 0°, 10° and 20°, and the lift is compared with thin-airfoil theory. In MATLAB, its lift matched MIT's XFOIL within 0.4 to 1.3% on four NACA airfoils. The solver runs the same script in your browser, with the same figures, for any NACA 4-digit airfoil.</p>
+        <p class="sum">A vortex panel method written in MATLAB: 1,000 panels with the Kutta condition give the vortex strength, surface pressure, velocity field and lift at 0°, 10° and 20°, and the lift is compared with thin-airfoil theory. In MATLAB, its lift matched MIT's XFOIL within 0.4 to 1.3% on four NACA airfoils. The solver runs the same script in your browser, with the same figures, for any NACA 4-digit airfoil, and adds one angle of attack of your choice.</p>
         <button class="btn" type="button" data-open-solver>Open the solver</button>
       </article>
       <article class="tool" aria-labelledby="p2">
@@ -551,7 +551,7 @@ html.modal{overflow:hidden}
 
 <dialog class="tool-dialog" id="solverDialog" aria-labelledby="solverTitle">
   <div class="dhead">
-    <div><h3 id="solverTitle">Vortex panel method solver</h3><p>The MATLAB script, run in your browser: any NACA 4-digit airfoil, 1,000 panels, at 0°, 10° and 20°.</p></div>
+    <div><h3 id="solverTitle">Vortex panel method solver</h3><p>The MATLAB script, run in your browser: any NACA 4-digit airfoil, 1,000 panels, at 0°, 10°, 20° and one angle of your choice.</p></div>
     <button class="xbtn" type="button" data-close-solver aria-label="Close solver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="dbody"><div id="solverEmbed"></div></div>
