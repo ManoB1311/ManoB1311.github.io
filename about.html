@@ -586,8 +586,8 @@ html.modal{overflow:hidden}
     const BODY = 0.0254;   // outer half-height of the tunnel body
     // [NPR, P0 in kPa, leading shock in mm past the throat], read from the saved solutions
     const LV = [[1.2, 121.6, 6.4], [1.8, 182.4, 25.9], [2.5, 253.3, 37.1], [3.0, 304.0, 56.3], [3.5, 354.6, 71.5], [4.0, 405.3, 90.0], [4.5, 456.0, 111.7], [5.0, 506.6, 123.1], [5.5, 557.3, 138.3], [6.0, 608.0, 139.5]];
-    // every frame of the sweep video: [NPR, leading shock in mm past the throat, 1 at the ten computed levels]. Between the
-    // levels the frames and shock positions are interpolated (Emanuel's npr-sweep-track.csv); the last frames fade NPR 6 back into 1.2
+    // every frame of the sweep video: [NPR, leading shock in mm past the throat, 1 at the ten computed levels], from
+    // Emanuel's npr-sweep-track.csv; the last frames fade NPR 6 back into 1.2
     const SW = null;
     const tag = n => n.toFixed(1).replace('.', 'p');
     let set = SETS.land;
