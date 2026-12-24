@@ -1125,135 +1125,740 @@ sub{font-size:.75em}
 `;
 }
 
-// Vortex panel method solver (ported from MATLAB). Runs inside a sandboxed iframe.
+// Vortex panel method solver: Emanuel's MATLAB script (v3final.m, AEE 342 Project 3) run in the browser,
+// figure for figure, with a NACA 4-digit input. Runs inside a sandboxed iframe.
+// The page is src/panel-solver.html; build.py puts it in place of the placeholder below.
 function getSolverHTML(){
-return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"><\/script>
+return `<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vortex panel method (MATLAB script)</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#0b0c0e}
-body{font-family:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;color:#f1efe9;font-size:14px;line-height:1.5;padding:2px 2px 6px}
-.panel{background:#131417;border:1px solid #24262b;border-radius:12px;padding:14px 16px}
-.controls{display:grid;grid-template-columns:1fr 1.4fr;gap:12px;margin-bottom:12px}
-label{display:block;font-size:13px;color:#a9acb3;margin-bottom:8px;font-weight:500}
-label b{color:#f1efe9;font-weight:600;font-family:"Fira Sans",system-ui,sans-serif}
-input[type=text]{width:100%;padding:9px 12px;border:1px solid #2d3036;border-radius:9px;background:#0b0c0e;color:#f1efe9;font:500 17px "Fira Sans",system-ui,sans-serif;letter-spacing:.12em}
-input[type=text]:focus{outline:2px solid #f1efe9;outline-offset:1px;border-color:transparent}
-.srow{display:flex;align-items:center;gap:10px;font-size:12px;color:#a9acb3;font-family:"Fira Sans",system-ui,sans-serif}
-input[type=range]{flex:1;accent-color:#f1efe9;height:28px}
-.hint{font-size:12.5px;color:#a9acb3;margin-top:8px}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:10px}
-.ml{font-size:12.5px;color:#a9acb3;margin-bottom:6px}
-.mv{font:600 21px "Fira Sans",system-ui,sans-serif;color:#f1efe9;letter-spacing:-.01em}
-.ms{margin-top:6px;font-size:12px;line-height:1.4;color:#a9acb3}
-.ms span{font-family:"Fira Sans",system-ui,sans-serif;color:#c9cace}
-.note{margin:0 2px 12px;font-size:12.5px;line-height:1.55;color:#a9acb3}
-.note b{color:#c9cace;font-weight:600}
-.geo-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 18px;margin-bottom:6px}
-.geo-head .ct{margin:0}
-.geo-stats{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:#a9acb3}
-.geo-stats b{font-weight:500}
-.geo-stats .k-t{color:#f5be7c}
-.geo-stats .k-c{color:#ffffff}
-.geo-stats .v{font-family:"Fira Sans",system-ui,sans-serif;color:#f1efe9}
-.charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.ct{font-size:13px;color:#c9cace;margin-bottom:10px;font-weight:500}
-.airfoil-box{margin-bottom:12px}
-.stream-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;flex-wrap:wrap}
-button{padding:8px 14px;border:1px solid rgba(255,255,255,.35);border-radius:9px;background:transparent;color:#f1efe9;font:600 13px "Fira Sans",system-ui,sans-serif;cursor:pointer}
-button:hover{background:#f1efe9;color:#0b0c0e}
-button:disabled{opacity:.55;cursor:progress}
-.st{font-size:12.5px;color:#a9acb3;margin-left:10px}
-sub{font-size:.75em}
-@media (max-width:640px){.controls,.charts{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.mv{font-size:18px}}
+*{box-sizing:border-box}
+html,body{margin:0;background:#f0f0f0;color:#1a1a1a}
+body{font:13px/1.45 Helvetica,Arial,sans-serif;padding:12px 12px 14px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 12px}
+.bar label{font-weight:bold}
+.bar input{width:5.2em;padding:5px 7px;border:1px solid #a9a9a9;border-radius:3px;background:#fff;color:#000;font:15px Menlo,Consolas,"Courier New",monospace;letter-spacing:.08em}
+.bar input:focus{outline:2px solid #0072bd;outline-offset:0;border-color:#0072bd}
+.bar button{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border:1px solid #a9a9a9;border-radius:3px;background:linear-gradient(#fdfdfd,#e8e8e8);color:#000;font:13px Helvetica,Arial,sans-serif;cursor:pointer}
+.bar button:hover{border-color:#7a7a7a}
+.bar button:disabled{opacity:.55;cursor:progress}
+.bar button svg{width:12px;height:12px}
+.status{color:#555;font-size:12px}
+.win{background:#fff;border:1px solid #c7c7c7;border-radius:2px;min-width:0}
+.win h2{margin:0;padding:4px 9px;font:12px Helvetica,Arial,sans-serif;color:#333;background:#e6e6e6;border-bottom:1px solid #cfcfcf}
+.cw{margin:0;padding:8px 10px 10px;min-height:9.5em;font:12px/1.5 Menlo,Consolas,"Courier New",monospace;color:#000;white-space:pre;overflow-x:auto}
+.cw .err{color:#d00}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:12px;margin-top:12px}
+.figs .wide{grid-column:1/-1}
+canvas{display:block;width:100%}
+.note{margin:12px 2px 0;font-size:12px;color:#555}
 </style></head><body>
-<div class="controls">
-<div class="panel"><label for="ni">NACA 4-digit airfoil</label><input type="text" id="ni" value="4412" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false"><div class="hint">Try 0012, 2412, or 6409.</div></div>
-<div class="panel"><label for="as">Angle of attack: <b><span id="ad">5.0</span>°</b></label><div class="srow"><span>−15°</span><input type="range" id="as" min="-15" max="20" step="0.5" value="5"><span>20°</span></div><div class="hint">Inviscid model: there is no stall, so lift keeps rising with angle.</div></div>
+<div class="bar">
+  <label for="naca">NACA</label>
+  <input id="naca" type="text" value="4412" maxlength="4" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="nacaHint">
+  <button id="run" type="button"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z" fill="#2e9e3a"/></svg>Run</button>
+  <span class="status" id="status" aria-live="polite">Ready</span>
+  <span class="status" id="nacaHint">Any 4-digit NACA airfoil.</span>
 </div>
-<div class="metrics">
-<div class="panel"><div class="ml">Lift coefficient C<sub>l</sub></div><div class="mv" id="cl">—</div><div class="ms">Thin-airfoil theory: <span id="ct2">—</span></div></div>
-<div class="panel"><div class="ml">Moment coefficient C<sub>m,c/4</sub></div><div class="mv" id="cm">—</div><div class="ms">Thin-airfoil theory: <span id="cmt">—</span></div></div>
-<div class="panel"><div class="ml">Drag coefficient C<sub>d</sub> (pressure, C<sub>dp</sub>)</div><div class="mv" id="cd">—</div><div class="ms">Ideally 0 in inviscid flow</div></div>
-<div class="panel"><div class="ml">Zero-lift angle α<sub>L=0</sub></div><div class="mv" id="al">—</div><div class="ms">Thin-airfoil theory</div></div>
-<div class="panel"><div class="ml">Circulation Γ</div><div class="mv" id="ci">—</div><div class="ms">Per unit span, V<sub>∞</sub> = 1, c = 1</div></div>
-<div class="panel"><div class="ml">Panels</div><div class="mv" id="np">—</div><div class="ms">Cosine-spaced, closed trailing edge</div></div>
+<section class="win"><h2>Command Window</h2><pre class="cw" id="cw"></pre></section>
+<div class="figs">
+  <section class="win"><h2>Figure 1</h2><canvas id="f1" role="img" aria-label="Vortex strength distribution at 0 degrees"></canvas></section>
+  <section class="win"><h2>Figure 2</h2><canvas id="f2" role="img" aria-label="Vortex strength distribution at 10 degrees"></canvas></section>
+  <section class="win"><h2>Figure 3</h2><canvas id="f3" role="img" aria-label="Vortex strength distribution at 20 degrees"></canvas></section>
+  <section class="win"><h2>Figure 4</h2><canvas id="f4" role="img" aria-label="Pressure distribution at 0, 10 and 20 degrees"></canvas></section>
+  <section class="win wide"><h2>Figure 5</h2><canvas id="f5" role="img" aria-label="Velocity magnitude and streamlines at 0, 10 and 20 degrees"></canvas></section>
+  <section class="win"><h2>Figure 6</h2><canvas id="f6" role="img" aria-label="Lift coefficient against angle of attack, panel method and thin airfoil theory"></canvas></section>
 </div>
-<p class="note"><b>About C<sub>dp</sub>:</b> pressure (form) drag, the surface pressure integrated in the freestream direction. In inviscid flow it is exactly zero (d'Alembert's paradox), so the value shown is numerical error. Real drag needs a viscous model; XFOIL's viscous mode reports C<sub>d</sub> = C<sub>df</sub> + C<sub>dp</sub>. C<sub>l</sub> comes from the circulation (Kutta–Joukowski); C<sub>m</sub> (about x/c = 0.25) and C<sub>dp</sub> come from pressure integration.</p>
-<div class="panel airfoil-box"><div class="geo-head"><span class="ct">Airfoil geometry and mean camber line</span><div class="geo-stats"><span><b class="k-t">Max thickness</b> <span class="v" id="tmx">—</span> <span id="tmxx"></span></span><span><b class="k-c">Max camber</b> <span class="v" id="cmb">—</span> <span id="cmbx"></span></span></div></div><canvas id="ac" style="width:100%;height:150px;display:block"></canvas></div>
-<div class="charts">
-<div class="panel"><div class="ct">Pressure distribution, −C<sub>p</sub></div><div style="position:relative;height:210px"><canvas id="cp" role="img" aria-label="Pressure coefficient distribution along the chord"></canvas></div></div>
-<div class="panel"><div class="ct">Vortex strength γ, upper and lower surface</div><div style="position:relative;height:210px"><canvas id="gm" role="img" aria-label="Vortex strength on the upper and lower surfaces"></canvas></div></div>
-</div>
-<div class="panel"><div class="stream-top"><span class="ct" style="margin:0">Velocity magnitude and streamlines</span><div><button id="sb" type="button">Compute streamlines</button><span class="st" id="ss" aria-live="polite"></span></div></div><canvas id="sc" style="width:100%;height:240px;display:block;border-radius:8px"></canvas></div>
+<p class="note">Figure 7 and the XFOIL lines of the Command Window come from MIT's XFOIL program, which can't run in a browser, so the script stops before its XFOIL section here.</p>
 <script>
-const N=200;let cpC=null,gmC=null,last=null;
-function pN(s){if(s.length!==4)return null;return{m:parseInt(s[0])/100,p:parseInt(s[1])/10,t:parseInt(s.slice(2))/100}}
-function bA(m,p,t,n){const c=1,betas=[],xh=[],yt=[],yc=[],dyc=[],xu=[],yu=[],xl=[],yl=[];
-for(let i=0;i<=n/2;i++)betas.push(i*Math.PI/(n/2));
-for(const b of betas){const x=(c/2)*(1-Math.cos(b));xh.push(x);yt.push(5*t*c*(0.2969*Math.sqrt(x/c)-0.126*(x/c)-0.3516*(x/c)**2+0.2843*(x/c)**3-0.1015*(x/c)**4));
-const y=m===0||p===0?0:x<=p*c?(m/p**2)*(2*p*(x/c)-(x/c)**2):(m/(1-p)**2)*((1-2*p)+2*p*(x/c)-(x/c)**2);
-yc.push(y);const d=m===0||p===0?0:x<=p*c?(2*m/p**2)*(p-x/c):(2*m/(1-p)**2)*(p-x/c);dyc.push(d);}
-for(let i=0;i<xh.length;i++){const th=Math.atan(dyc[i]);xu.push(xh[i]-yt[i]*Math.sin(th));yu.push(yc[i]+yt[i]*Math.cos(th));xl.push(xh[i]+yt[i]*Math.sin(th));yl.push(yc[i]-yt[i]*Math.cos(th));}
-xu[xu.length-1]=c;yu[yu.length-1]=0;xl[xl.length-1]=c;yl[yl.length-1]=0;
-const Xb=xl.slice().reverse(),Yb=yl.slice().reverse(),Xu=xu.slice(1),Yu=yu.slice(1);
-return{X:[...Xb,...Xu],Y:[...Yb,...Yu],xh,yu,yl,yc};}
-function lu(A,b,n){const M=A.map(r=>Float64Array.from(r));const x=new Float64Array(b);
-for(let c=0;c<n;c++){let mx=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[mx][c]))mx=r;[M[c],M[mx]]=[M[mx],M[c]];[x[c],x[mx]]=[x[mx],x[c]];if(Math.abs(M[c][c])<1e-14)continue;for(let r=c+1;r<n;r++){const f=M[r][c]/M[c][c];for(let k=c;k<n;k++)M[r][k]-=f*M[c][k];x[r]-=f*x[c];}}
-const s=new Float64Array(n);for(let i=n-1;i>=0;i--){let v=x[i];for(let j=i+1;j<n;j++)v-=M[i][j]*s[j];s[i]=Math.abs(M[i][i])<1e-14?0:v/M[i][i];}return Array.from(s);}
-function mm(a,w){return a.map((v,i)=>{const s=Math.max(0,i-Math.floor((w-1)/2)),e=Math.min(a.length-1,i+Math.floor(w/2));let sum=0;for(let k=s;k<=e;k++)sum+=a[k];return sum/(e-s+1);});}
-function al0(m,p){if(m===0||p===0)return 0;const n=500,th=[],xi=[],d=[],g=[];for(let i=0;i<=n;i++)th.push(i*Math.PI/n);for(const t of th){const x=(1-Math.cos(t))/2;xi.push(x);d.push(x<=p?(2*m/p**2)*(p-x):(2*m/(1-p)**2)*(p-x));}for(let i=0;i<th.length;i++)g.push(d[i]*(Math.cos(th[i])-1));let s=0;for(let i=1;i<=n;i++)s+=0.5*(g[i]+g[i-1])*(th[i]-th[i-1]);return-(s/Math.PI)*180/Math.PI;}
-// Number formatting with a true minus sign
-function fx(v,d){const s=Math.abs(v).toFixed(d);return(v<0&&+s!==0?'−':'')+s;}
-// Pressure integration of the surface Cp: trapezoid rule on nodal values (lam[k-1] is the
-// 2-point average of gamma at interior node k; the trailing-edge node is a stagnation point
-// by the Kutta condition). Gives lift, drag (pressure drag only, Cdp) and the nose-up moment
-// about (x,y) = (0.25, 0), the same reference point XFOIL uses.
-function prF(X,Y,S,beta,lam,alpha,P){const cp=new Float64Array(P+1);cp[0]=1;cp[P]=1;for(let k=1;k<P;k++)cp[k]=1-lam[k-1]**2;let Fx=0,Fy=0,M=0;for(let j=0;j<P;j++){const nx=Math.cos(beta[j]),ny=Math.sin(beta[j]),a=cp[j],b=cp[j+1],ra=(X[j]-0.25)*ny-Y[j]*nx,rb=(X[j+1]-0.25)*ny-Y[j+1]*nx;Fx-=0.5*(a+b)*S[j]*nx;Fy-=0.5*(a+b)*S[j]*ny;M+=S[j]/6*(2*a*ra+a*rb+b*ra+2*b*rb);}return{Cl:Fy*Math.cos(alpha)-Fx*Math.sin(alpha),Cd:Fy*Math.sin(alpha)+Fx*Math.cos(alpha),Cm:M};}
-// Thin-airfoil theory: Cm,c/4 = (pi/4)(A2 - A1), with A_n = (2/pi) * integral of dyc/dx cos(n theta)
-function cmT(m,p){if(m===0||p===0)return 0;const n=1000,f=(t,k)=>{const x=(1-Math.cos(t))/2;return(x<=p?(2*m/p**2)*(p-x):(2*m/(1-p)**2)*(p-x))*Math.cos(k*t);};let I1=0,I2=0;for(let i=0;i<n;i++){const t0=i*Math.PI/n,t1=(i+1)*Math.PI/n;I1+=0.5*(f(t0,1)+f(t1,1))*(t1-t0);I2+=0.5*(f(t0,2)+f(t1,2))*(t1-t0);}return(I2-I1)/2;}
-// NACA 4-digit geometry: maximum thickness (2*yt, measured normal to the camber line) and maximum camber, with x/c
-function gS(m,p,t){let tm=0,xt=0;for(let i=0;i<=4000;i++){const x=i/4000,v=10*t*(0.2969*Math.sqrt(x)-0.126*x-0.3516*x*x+0.2843*x**3-0.1015*x**4);if(v>tm){tm=v;xt=x;}}const cam=m>0&&p>0,yc=x=>cam?(x<=p?(m/p**2)*(2*p*x-x*x):(m/(1-p)**2)*((1-2*p)+2*p*x-x*x)):0,sl=x=>cam?(x<=p?(2*m/p**2)*(p-x):(2*m/(1-p)**2)*(p-x)):0,th=Math.atan(sl(xt)),h=tm/2,ytp=cam?5*t*(0.2969*Math.sqrt(p)-0.126*p-0.3516*p*p+0.2843*p**3-0.1015*p**4):0;return{t:tm,xt,m:cam?m:0,xm:cam?p:null,tU:[xt-h*Math.sin(th),yc(xt)+h*Math.cos(th)],tL:[xt+h*Math.sin(th),yc(xt)-h*Math.cos(th)],yLm:cam?m-ytp:0};}
-function solv(ns,ad){const p=pN(ns);if(!p)return null;const{m,p:pc,t}=p,alpha=ad*Math.PI/180,Vfs=1,c=1;
-const{X,Y,xh,yc}=bA(m,pc,t,N),P=N,x=[],y=[],S=[],phi=[],beta=[];
-for(let i=0;i<P;i++){x.push((X[i]+X[i+1])/2);y.push((Y[i]+Y[i+1])/2);const dx=X[i+1]-X[i],dy=Y[i+1]-Y[i];S.push(Math.sqrt(dx**2+dy**2));let ph=Math.atan2(dy,dx);if(ph<0)ph+=2*Math.PI;phi.push(ph);beta.push(ph+Math.PI/2);}
-const Im=Array.from({length:P},()=>new Float64Array(P));
-for(let i=0;i<P;i++)for(let j=0;j<P;j++){if(i===j)continue;const A=-(x[i]-X[j])*Math.cos(phi[j])-(y[i]-Y[j])*Math.sin(phi[j]),B=(x[i]-X[j])**2+(y[i]-Y[j])**2,C=Math.sin(phi[i]-phi[j]),D=(y[i]-Y[j])*Math.cos(phi[i])-(x[i]-X[j])*Math.sin(phi[i]),E=(x[i]-X[j])*Math.sin(phi[j])-(y[i]-Y[j])*Math.cos(phi[j]);if(Math.abs(E)<1e-12)continue;Im[i][j]=-(0.5*((D-A*C)/E)*Math.log((S[j]**2+2*A*S[j]+B)/B)-C*(Math.atan2(S[j]+A,E)-Math.atan2(A,E)));}
-for(let j=0;j<P;j++)Im[P-1][j]=0;Im[P-1][0]=1;Im[P-1][P-1]=1;
-const rhs=beta.map((b,i)=>i<P-1?-2*Math.PI*Vfs*Math.cos(b-alpha):0);
-const lr=lu(Im,rhs,P),lam=mm(lr,2),Cp=lam.map(v=>1-(v/Vfs)**2);
-const Circ=lr.reduce((s,v,i)=>s+v*S[i],0),Cl=2*Circ/(Vfs*c),a0=al0(m,pc),ClT=2*Math.PI*(ad-a0)*Math.PI/180;
-const fq=prF(X,Y,S,beta,lam,alpha,P),CmT=cmT(m,pc),geo=gS(m,pc,t);
-const h=P/2;
-return{x,y,Cp,lambda:lam,Cl,Circ,xUpper:x.slice(h),gUpper:lam.slice(h),xLower:x.slice(0,h),gLower:lam.slice(0,h),aL0:a0,ClTAT:ClT,X,Y,xh,yc,S,phi,Panels:P,alpha,Cd:fq.Cd,Cm:fq.Cm,ClP:fq.Cl,CmT,geo};}
-function dA(r){const c=document.getElementById('ac');const dpr=window.devicePixelRatio||1;c.width=c.offsetWidth*dpr;c.height=c.offsetHeight*dpr;const ctx=c.getContext('2d');ctx.scale(dpr,dpr);const W=c.offsetWidth,H=c.offsetHeight;const pad=20,cw=W-2*pad,ch=H-2*pad;const s=Math.min(cw,ch/0.3),ox=pad+(cw-s)/2;const sX=v=>ox+v*s,sY=v=>pad+ch/2-(v-0.02)*s;
-ctx.strokeStyle='rgba(255,255,255,0.05)';ctx.lineWidth=0.5;
-for(let i=0;i<=8;i++){const px=pad+i*(cw/8);ctx.beginPath();ctx.moveTo(px,pad);ctx.lineTo(px,pad+ch);ctx.stroke();}
-ctx.beginPath();ctx.moveTo(sX(r.X[0]),sY(r.Y[0]));for(let i=1;i<r.X.length;i++)ctx.lineTo(sX(r.X[i]),sY(r.Y[i]));ctx.closePath();ctx.fillStyle='rgba(255,255,255,0.10)';ctx.strokeStyle='#f1efe9';ctx.lineWidth=1.5;ctx.fill();ctx.stroke();
-ctx.beginPath();ctx.setLineDash([3,3]);ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=0.8;ctx.moveTo(sX(r.xh[0]),sY(r.yc[0]));for(let i=1;i<r.xh.length;i++)ctx.lineTo(sX(r.xh[i]),sY(r.yc[i]));ctx.stroke();ctx.setLineDash([]);const g=r.geo;if(g){ctx.font='500 10px "Fira Sans",system-ui,sans-serif';ctx.textAlign='center';ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,255,255,0.22)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(sX(0),sY(0));ctx.lineTo(sX(1),sY(0));ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#f5be7c';ctx.fillStyle='#f5be7c';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sX(g.tL[0]),sY(g.tL[1]));ctx.lineTo(sX(g.tU[0]),sY(g.tU[1]));ctx.stroke();ctx.fillText('max t',sX(g.tU[0]),sY(g.tU[1])-7);if(g.xm!==null){const cx=sX(g.xm),cy=sY(g.m);ctx.strokeStyle='rgba(255,255,255,0.85)';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cx,sY(0));ctx.lineTo(cx,cy);ctx.stroke();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(cx,cy,3,0,2*Math.PI);ctx.fill();ctx.fillText('max camber',cx,sY(g.yLm)+16);}}}
-function uC(r){const crop=Math.floor(r.x.length*0.98),xA=r.x.slice(0,crop),CpA=r.Cp.slice(0,crop).map(v=>-v),h=Math.floor(N/2),xU=r.xUpper.slice(0,Math.floor(h*0.98)),gU=r.gUpper.slice(0,Math.floor(h*0.98)),xL=r.xLower.slice(0,Math.floor(h*0.98)),gL=r.gLower.slice(0,Math.floor(h*0.98));
-if(cpC)cpC.destroy();cpC=new Chart(document.getElementById('cp'),{type:'line',data:{datasets:[{label:'Panel',data:xA.map((x,i)=>({x:+x.toFixed(4),y:+CpA[i].toFixed(4)})),borderColor:'#f1efe9',borderWidth:1.5,pointRadius:0,tension:0}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:120},plugins:{legend:{display:false}},scales:{x:{type:'linear',min:0,max:1,title:{display:true,text:'x/c',color:'#a9acb3',font:{size:10.5,family:'Fira Sans'}},ticks:{color:'#a9acb3',font:{size:10.5,family:'Fira Sans'},maxTicksLimit:5},grid:{color:'rgba(255,255,255,0.06)'}},y:{title:{display:true,text:'-Cp',color:'#a9acb3',font:{size:10.5,family:'Fira Sans'}},ticks:{color:'#a9acb3',font:{size:10.5,family:'Fira Sans'}},grid:{color:'rgba(255,255,255,0.06)'}}}}});
-if(gmC)gmC.destroy();gmC=new Chart(document.getElementById('gm'),{type:'line',data:{datasets:[{label:'Upper',data:xU.map((x,i)=>({x:+x.toFixed(4),y:+gU[i].toFixed(4)})),borderColor:'#f1efe9',borderWidth:1.5,pointRadius:0,tension:0},{label:'Lower',data:xL.map((x,i)=>({x:+x.toFixed(4),y:+gL[i].toFixed(4)})),borderColor:'#f5be7c',borderWidth:1.5,pointRadius:0,tension:0,borderDash:[4,3]}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:120},plugins:{legend:{display:true,labels:{color:'#a9acb3',boxWidth:8,font:{size:10.5,family:'Fira Sans'}}}},scales:{x:{type:'linear',min:0,max:1,title:{display:true,text:'x/c',color:'#a9acb3',font:{size:10.5,family:'Fira Sans'}},ticks:{color:'#a9acb3',font:{size:10.5,family:'Fira Sans'},maxTicksLimit:5},grid:{color:'rgba(255,255,255,0.06)'}},y:{title:{display:true,text:'γ',color:'#a9acb3',font:{size:10.5,family:'Fira Sans'}},ticks:{color:'#a9acb3',font:{size:10.5,family:'Fira Sans'}},grid:{color:'rgba(255,255,255,0.06)'}}}}});}
-function vc(t){const stops=[[0,[10,14,24]],[0.25,[80,30,80]],[0.5,[200,50,30]],[0.75,[255,154,61]],[1,[255,201,51]]];for(let i=1;i<stops.length;i++){if(t<=stops[i][0]){const f=(t-stops[i-1][0])/(stops[i][0]-stops[i-1][0]);const c=stops[i-1][1].map((v,k)=>Math.round(v+(stops[i][1][k]-v)*f));return\`rgb(\${c[0]},\${c[1]},\${c[2]})\`;}}return'rgb(255,201,51)';}
-function cSL(r,canvas){const dpr=window.devicePixelRatio||1;canvas.width=canvas.offsetWidth*dpr;canvas.height=canvas.offsetHeight*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);const W=canvas.offsetWidth,H=canvas.offsetHeight;ctx.fillStyle='#0b0c0e';ctx.fillRect(0,0,W,H);const xMn=-0.5,xMx=2.0,yMn=-0.8,yMx=0.8,sX=v=>(v-xMn)/(xMx-xMn)*W,sY=v=>(1-(v-yMn)/(yMx-yMn))*H,Ng=70,gx=[],gy=[];
-for(let i=0;i<Ng;i++){gx.push(xMn+(xMx-xMn)*i/(Ng-1));gy.push(yMn+(yMx-yMn)*i/(Ng-1));}
-const Ug=new Float32Array(Ng*Ng),Vg=new Float32Array(Ng*Ng);const{X,Y,lambda,S,phi,alpha,Panels}=r;
-for(let gi=0;gi<Ng;gi++)for(let gj=0;gj<Ng;gj++){let u=Math.cos(alpha),v=Math.sin(alpha);for(let j=0;j<Panels;j++){const xjs=X[j],yjs=Y[j],xje=X[j+1],yje=Y[j+1],pj=Math.atan2(yje-yjs,xje-xjs),cp=Math.cos(pj),sp=Math.sin(pj),Sj=S[j],px=gx[gj]-xjs,py=gy[gi]-yjs,xL=px*cp+py*sp,yL=-px*sp+py*cp,r1=Math.sqrt(xL**2+yL**2)+1e-12,r2=Math.sqrt((xL-Sj)**2+yL**2)+1e-12,t1=Math.atan2(yL,xL),t2=Math.atan2(yL,xL-Sj),lm=lambda[j]/(2*Math.PI);u+=(lm*(t2-t1))*cp-(lm*Math.log(r2/r1))*sp;v+=(lm*(t2-t1))*sp+(lm*Math.log(r2/r1))*cp;}const idx=gi*Ng+gj;Ug[idx]=u;Vg[idx]=v;}
-function inA(px,py){let ins=false;for(let i=0,j=X.length-2;i<X.length-1;j=i++){if(((Y[i]>py)!==(Y[j]>py))&&(px<(X[j]-X[i])*(py-Y[i])/(Y[j]-Y[i])+X[i]))ins=!ins;}return ins;}
-const cW=W/Ng,cH=H/Ng;for(let i=0;i<Ng;i++)for(let j=0;j<Ng;j++){const v=Math.min(1,Math.sqrt(Ug[i*Ng+j]**2+Vg[i*Ng+j]**2)/1.5);ctx.fillStyle=vc(v);ctx.fillRect(j*cW,H-(i+1)*cH,cW+1,cH+1);}
-function vAt(px,py){const gi=(py-yMn)/(yMx-yMn)*(Ng-1),gj=(px-xMn)/(xMx-xMn)*(Ng-1),i0=Math.max(0,Math.min(Ng-2,Math.floor(gi))),j0=Math.max(0,Math.min(Ng-2,Math.floor(gj))),fi=gi-i0,fj=gj-j0;return[(Ug[i0*Ng+j0]*(1-fj)+Ug[i0*Ng+j0+1]*fj)*(1-fi)+(Ug[(i0+1)*Ng+j0]*(1-fj)+Ug[(i0+1)*Ng+j0+1]*fj)*fi,(Vg[i0*Ng+j0]*(1-fj)+Vg[i0*Ng+j0+1]*fj)*(1-fi)+(Vg[(i0+1)*Ng+j0]*(1-fj)+Vg[(i0+1)*Ng+j0+1]*fj)*fi];}
-const dt=0.025,ms=600;ctx.lineWidth=0.8;for(let k=-7;k<=7;k++){let px=-0.45,py=k*0.1;ctx.beginPath();ctx.moveTo(sX(px),sY(py));let dr=false;for(let s=0;s<ms;s++){if(px>xMx+0.1||px<xMn-0.1||py>yMx+0.1||py<yMn-0.1||inA(px,py))break;const[u,v]=vAt(px,py),mg=Math.sqrt(u**2+v**2);if(mg<0.01)break;if(!dr){ctx.moveTo(sX(px),sY(py));dr=true;}ctx.lineTo(sX(px),sY(py));px+=dt*u/mg;py+=dt*v/mg;}ctx.strokeStyle='rgba(255,255,255,0.55)';ctx.stroke();ctx.beginPath();}
-ctx.beginPath();ctx.moveTo(sX(X[0]),sY(Y[0]));for(let i=1;i<X.length;i++)ctx.lineTo(sX(X[i]),sY(Y[i]));ctx.closePath();ctx.fillStyle='#0b0c0e';ctx.fill();ctx.strokeStyle='#f1efe9';ctx.lineWidth=1.4;ctx.stroke();}
-function run(){const ns=document.getElementById('ni').value.trim(),ad=parseFloat(document.getElementById('as').value);if(!/^[0-9]{4}$/.test(ns)||+ns.slice(2)<1)return;const r=solv(ns,ad);if(!r)return;last=r;const g=r.geo,$=id=>document.getElementById(id);$('cl').textContent=fx(r.Cl,4);$('ct2').textContent=fx(r.ClTAT,4);$('al').textContent=fx(r.aL0,2)+'°';$('ci').textContent=fx(r.Circ,4);$('cm').textContent=fx(r.Cm,4);$('cmt').textContent=fx(r.CmT,4);$('cd').textContent=fx(r.Cd,4);$('np').textContent=r.Panels;$('tmx').textContent=(g.t*100).toFixed(2)+'% c';$('tmxx').textContent='at x/c = '+g.xt.toFixed(3);$('cmb').textContent=g.xm===null?'0 (symmetric)':(g.m*100).toFixed(2)+'% c';$('cmbx').textContent=g.xm===null?'':'at x/c = '+g.xm.toFixed(3);requestAnimationFrame(()=>dA(r));if(window.Chart)uC(r);document.getElementById('sc').getContext('2d').clearRect(0,0,9999,9999);document.getElementById('ss').textContent='';}
-document.getElementById('as').addEventListener('input',function(){document.getElementById('ad').textContent=parseFloat(this.value).toFixed(1);run();});
-document.getElementById('ni').addEventListener('input',run);
-document.getElementById('sb').addEventListener('click',function(){if(!last)return;this.disabled=true;document.getElementById('ss').textContent='Computing…';setTimeout(()=>{cSL(last,document.getElementById('sc'));document.getElementById('ss').textContent='Done';this.disabled=false;},30);});
-run();
-function rep(){try{parent.postMessage({type:'solver-height',h:document.documentElement.scrollHeight},'*')}catch(e){}}
-window.addEventListener('load',rep);window.addEventListener('resize',rep);
-if(window.ResizeObserver)new ResizeObserver(rep).observe(document.body);setTimeout(rep,400);
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){try{parent.postMessage({type:'solver-close'},'*')}catch(_){}}});
-<\/script><style>@keyframes eb-shake{10%,90%{transform:translateX(-1px)}20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}40%,60%{transform:translateX(4px)}}.eb-shake{animation:eb-shake .42s;outline:1px solid #ff8a8a!important}@media (prefers-reduced-motion:reduce){.eb-shake{animation:none}}</style><script>(function(){function bad(el){if(el.type==="number"){if(el.value==="")return true;var v=+el.value;if(isNaN(v))return true;if(el.min!==""&&v<+el.min)return true;if(el.max!==""&&v>+el.max)return true;return false}if(el.id==="ni")return !/^[0-9]{4}$/.test(el.value);return false}document.addEventListener("change",function(e){var el=e.target;if(!el||!el.matches||!el.matches("input"))return;if(bad(el)){el.classList.remove("eb-shake");void el.offsetWidth;el.classList.add("eb-shake");setTimeout(function(){el.classList.remove("eb-shake")},600)}},true)})();<\/script></body></html>`;
+/* CORE START: a line-for-line port of Emanuel Boutros's MATLAB script v3final.m (AEE 342, Project 3).
+   The only change is the airfoil input: m, p and t come from a NACA 4-digit code instead of being fixed to 4412.
+   Steps are split into small functions so the page can show progress while it runs. */
+var PANELS = 1000, V_FREESTREAM = 1, CHORD = 1;
+
+// MATLAB linspace(d1,d2,n)
+function linspace(d1, d2, n) {
+  var y = new Float64Array(n), n1 = n - 1;
+  for (var i = 0; i < n; i++) y[i] = d1 + i * (d2 - d1) / n1;
+  y[n - 1] = d2;
+  return y;
+}
+
+// NACA 4-digit code -> m, p, t (the one addition to the MATLAB script)
+function parseNACA(code) {
+  if (!/^[0-9]{4}$/.test(code)) return { error: 'Enter a 4-digit NACA code, for example 4412.' };
+  var m = +code[0] / 100, p = +code[1] / 10, t = +code.slice(2) / 100;
+  if (t === 0) return { error: 'NACA ' + code + ' has zero thickness.' };
+  return { m: m, p: p, t: t, code: code };
+}
+
+// %% Setup: airfoil coordinates, clockwise from the trailing edge
+function airfoilGeometry(m, p, t) {
+  var c = CHORD, Panels = PANELS, n = Panels / 2 + 1;
+  var beta_space = linspace(0, Math.PI, n);
+  var x_half = new Float64Array(n), y_t = new Float64Array(n), y_c = new Float64Array(n), dyc = new Float64Array(n);
+  var cambered = !(m === 0 || p === 0);   // as in solver.m: m = 0 or p = 0 is a symmetric airfoil (the formulas divide by p^2)
+  for (var i = 0; i < n; i++) {
+    var xp = (c / 2) * (1 - Math.cos(beta_space[i])), xc = xp / c;
+    x_half[i] = xp;
+    y_t[i] = 5 * t * c * (0.2969 * Math.sqrt(xc) - 0.1260 * xc - 0.3516 * xc * xc + 0.2843 * Math.pow(xc, 3) - 0.1015 * Math.pow(xc, 4));
+    if (!cambered) { y_c[i] = 0; dyc[i] = 0; }
+    else if (xp <= p * c) { y_c[i] = (m / (p * p)) * (2 * p * xc - xc * xc); dyc[i] = (2 * m / (p * p)) * (p - xc); }
+    else { var q = (1 - p) * (1 - p); y_c[i] = (m / q) * ((1 - 2 * p) + 2 * p * xc - xc * xc); dyc[i] = (2 * m / q) * (p - xc); }
+  }
+  var xu = new Float64Array(n), yu = new Float64Array(n), xl = new Float64Array(n), yl = new Float64Array(n);
+  for (i = 0; i < n; i++) {
+    var th = Math.atan(dyc[i]), s = Math.sin(th), co = Math.cos(th);
+    xu[i] = x_half[i] - y_t[i] * s; yu[i] = y_c[i] + y_t[i] * co;
+    xl[i] = x_half[i] + y_t[i] * s; yl[i] = y_c[i] - y_t[i] * co;
+  }
+  // Force a closed trailing edge
+  xu[n - 1] = c; yu[n - 1] = 0; xl[n - 1] = c; yl[n - 1] = 0;
+  // bottom from TE to LE, then upper from LE to TE (index 2 onward)
+  var X = new Float64Array(Panels + 1), Y = new Float64Array(Panels + 1), k = 0;
+  for (i = n - 1; i >= 0; i--) { X[k] = xl[i]; Y[k] = yl[i]; k++; }
+  for (i = 1; i < n; i++) { X[k] = xu[i]; Y[k] = yu[i]; k++; }
+  // placing the panels: TE -> bottom -> LE -> top -> TE
+  var x = new Float64Array(Panels), y = new Float64Array(Panels), S = new Float64Array(Panels),
+      phi = new Float64Array(Panels), beta = new Float64Array(Panels);
+  for (i = 0; i < Panels; i++) {
+    x[i] = (X[i] + X[i + 1]) / 2; y[i] = (Y[i] + Y[i + 1]) / 2;
+    var dx = X[i + 1] - X[i], dy = Y[i + 1] - Y[i];
+    S[i] = Math.sqrt(dx * dx + dy * dy);
+    phi[i] = Math.atan2(dy, dx);
+    if (phi[i] < 0) phi[i] = phi[i] + 2 * Math.PI;
+    beta[i] = phi[i] + Math.PI / 2;
+  }
+  return { X: X, Y: Y, x: x, y: y, S: S, phi: phi, beta: beta };
+}
+
+// %% Vortex Panel Matrix (geometry only, same for all alpha): rows i0..i1-1 of I.
+// The MATLAB script also builds J (tangential influence) but never uses it, so it is not built here.
+function buildInfluenceRows(g, I, i0, i1) {
+  var N = PANELS, x = g.x, y = g.y, X = g.X, Y = g.Y, S = g.S, phi = g.phi;
+  if (!g.cphi) { g.cphi = phi.map(Math.cos); g.sphi = phi.map(Math.sin); }   // cos(phi(j)), sin(phi(j)) computed once
+  var cphi = g.cphi, sphi = g.sphi;
+  for (var i = i0; i < i1; i++) {
+    var row = I[i], cpi = cphi[i], spi = sphi[i];
+    for (var j = 0; j < N; j++) {
+      if (i === j) { row[j] = 0; continue; }       // self-influence for vortex panels
+      var cpj = cphi[j], spj = sphi[j], xx = x[i] - X[j], yy = y[i] - Y[j];
+      var A = -xx * cpj - yy * spj;
+      var B = xx * xx + yy * yy;
+      var C = Math.sin(phi[i] - phi[j]);
+      var D = yy * cpi - xx * spi;
+      var E = xx * spj - yy * cpj;
+      var termC = 0.5 * ((D - A * C) / E) * Math.log((S[j] * S[j] + 2 * A * S[j] + B) / B);
+      var termD = C * (Math.atan((S[j] + A) / E) - Math.atan(A / E));
+      row[j] = -(termC - termD);
+    }
+  }
+}
+
+// Kutta condition: gamma(1) + gamma(Panels) = 0 replaces the last row
+function applyKutta(I) {
+  var N = PANELS, last = I[N - 1];
+  for (var j = 0; j < N; j++) last[j] = 0;
+  last[0] = 1; last[N - 1] = 1;
+}
+
+// LU factorization with partial pivoting (what MATLAB's backslash uses for this square matrix),
+// columns c0..c1-1, in place; piv records the row swaps.
+function luColumns(A, piv, c0, c1) {
+  var n = A.length;
+  for (var c = c0; c < c1; c++) {
+    var mx = c, mv = Math.abs(A[c][c]);
+    for (var r = c + 1; r < n; r++) { var v = Math.abs(A[r][c]); if (v > mv) { mv = v; mx = r; } }
+    piv[c] = mx;
+    if (mx !== c) { var tmp = A[c]; A[c] = A[mx]; A[mx] = tmp; }
+    var rowc = A[c], d = rowc[c];
+    if (d === 0) continue;
+    for (r = c + 1; r < n; r++) {
+      var rowr = A[r], f = rowr[c] / d;
+      if (f === 0) continue;
+      rowr[c] = f;
+      for (var k = c + 1; k < n; k++) rowr[k] -= f * rowc[k];
+    }
+  }
+}
+function luSolve(A, piv, b) {
+  var n = A.length, x = Float64Array.from(b), i, j, s;
+  for (i = 0; i < n; i++) { var p = piv[i]; if (p !== i) { var t = x[i]; x[i] = x[p]; x[p] = t; } }
+  for (i = 1; i < n; i++) { s = x[i]; var ri = A[i]; for (j = 0; j < i; j++) s -= ri[j] * x[j]; x[i] = s; }
+  for (i = n - 1; i >= 0; i--) { s = x[i]; var rr = A[i]; for (j = i + 1; j < n; j++) s -= rr[j] * x[j]; x[i] = s / rr[i]; }
+  return x;
+}
+
+// movmean(A,2): mean of the current and previous element; the first element keeps its own value
+function movmean2(a) {
+  var out = new Float64Array(a.length);
+  out[0] = a[0];
+  for (var i = 1; i < a.length; i++) out[i] = (a[i - 1] + a[i]) / 2;
+  return out;
+}
+
+// One angle of attack (alpha in radians): right hand side, gamma, Cp, circulation and Cl
+function solveAlpha(g, LU, piv, alpha) {
+  var N = PANELS, flow = new Float64Array(N);
+  for (var i = 0; i < N; i++) flow[i] = -2 * Math.PI * V_FREESTREAM * Math.cos(g.beta[i] - alpha);
+  flow[N - 1] = 0;   // Kutta right hand side
+  var lambda_raw = luSolve(LU, piv, flow);
+  var lambda = movmean2(lambda_raw);
+  var V = new Float64Array(N), Cp = new Float64Array(N), circ = 0;
+  for (i = 0; i < N; i++) { V[i] = lambda[i]; Cp[i] = 1 - Math.pow(V[i] / V_FREESTREAM, 2); }
+  for (i = 0; i < N; i++) circ += lambda_raw[i] * g.S[i];
+  return { lambda_raw: lambda_raw, lambda: lambda, Cp: Cp, Gamma: circ, Cl: 2 * circ / (V_FREESTREAM * CHORD) };
+}
+
+// %% Thin Airfoil Theory comparison: alpha_L0 by trapz over theta (n_int = 1000)
+function thinAirfoil(m, p) {
+  if (m === 0 || p === 0) return 0;                       // symmetric airfoil: dyc/dx = 0, so alpha_L0 = 0 (as in solver.m)
+  var n_int = 1000, th = linspace(0, Math.PI, n_int), f = new Float64Array(n_int);
+  for (var i = 0; i < n_int; i++) {
+    var x = (1 - Math.cos(th[i])) / 2, d;
+    if (x <= p) d = (2 * m / (p * p)) * (p - x);
+    else d = (2 * m / ((1 - p) * (1 - p))) * (p - x);
+    f[i] = d * (Math.cos(th[i]) - 1);
+  }
+  var z = 0;
+  for (i = 0; i < n_int - 1; i++) z += (th[i + 1] - th[i]) * (f[i] + f[i + 1]);
+  var aL0rad = -(1 / Math.PI) * (z / 2);
+  return aL0rad * 180 / Math.PI;
+}
+
+// %% Velocity field: Velocity_FirstOrder (the course-supplied constant-strength source panel), rotated
+// by 90 degrees (u_j = v_raw, v_j = -u_raw) to give each vortex panel's field, plus the freestream.
+// The field is linear in strength, so each panel is evaluated once and added to all three angles.
+function velocityGrid() { return { xg: linspace(-0.5, 2.0, 300), yg: linspace(-1.0, 1.0, 300), nx: 300, ny: 300 }; }
+function initField(grid, alpha) {
+  var n = grid.nx * grid.ny, U = new Float64Array(n), V = new Float64Array(n);
+  var u0 = V_FREESTREAM * Math.cos(alpha), v0 = V_FREESTREAM * Math.sin(alpha);
+  for (var k = 0; k < n; k++) { U[k] = u0; V[k] = v0; }
+  return { U: U, V: V, alpha: alpha };
+}
+function addPanels(grid, g, fields, lambdas, j0, j1) {
+  var xg = grid.xg, yg = grid.yg, NX = grid.nx, NY = grid.ny, inv4pi = 1 / (4 * Math.PI), inv2pi = 1 / (2 * Math.PI);
+  var X = g.X, Y = g.Y, La = lambdas[0], Lb = lambdas[1], Lc = lambdas[2];
+  var U0 = fields[0].U, V0 = fields[0].V, U1 = fields[1].U, V1 = fields[1].V, U2 = fields[2].U, V2 = fields[2].V;
+  for (var j = j0; j < j1; j++) {
+    var xs = X[j], ys = Y[j], tx = X[j + 1] - xs, ty = Y[j + 1] - ys, L = Math.sqrt(tx * tx + ty * ty);
+    tx /= L; ty /= L;                                   // tj; nj = [tj(2), -tj(1)] = [ty, -tx]
+    var l0 = La[j], l1 = Lb[j], l2 = Lc[j];
+    for (var iy = 0; iy < NY; iy++) {
+      var dy = yg[iy] - ys, base = iy * NX, dyt = dy * ty, dytx = dy * tx;
+      for (var ix = 0; ix < NX; ix++) {
+        var dx = xg[ix] - xs, xl = dx * tx + dyt, yl = dx * ty - dytx, xm = xl - L, yy = yl * yl;
+        var ul = Math.log((xl * xl + yy) / (xm * xm + yy)) * inv4pi;   // along the panel
+        var vl = Math.atan2(yl * L, xl * xm + yy) * inv2pi;            // (theta2 - theta1)/(2 pi), along nj
+        var ur = ul * tx + vl * ty, vr = ul * ty - vl * tx;            // [u_raw, v_raw] for unit strength
+        var k = base + ix;
+        U0[k] += l0 * vr; V0[k] -= l0 * ur;              // u_j = v_raw, v_j = -u_raw
+        U1[k] += l1 * vr; V1[k] -= l1 * ur;
+        U2[k] += l2 * vr; V2[k] -= l2 * ur;
+      }
+    }
+  }
+}
+// inpolygon: zero velocity inside and on the airfoil, then |V|
+function finishField(grid, g, field) {
+  var X = g.X, Y = g.Y, n = X.length, xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+  for (var i = 0; i < n; i++) { xmin = Math.min(xmin, X[i]); xmax = Math.max(xmax, X[i]); ymin = Math.min(ymin, Y[i]); ymax = Math.max(ymax, Y[i]); }
+  var NX = grid.nx, NY = grid.ny, Vmag = new Float64Array(NX * NY), inside = new Uint8Array(NX * NY);
+  for (var iy = 0; iy < NY; iy++) {
+    var py = grid.yg[iy];
+    for (var ix = 0; ix < NX; ix++) {
+      var px = grid.xg[ix], k = iy * NX + ix;
+      if (px >= xmin && px <= xmax && py >= ymin && py <= ymax && inPolygon(px, py, X, Y)) {
+        inside[k] = 1; field.U[k] = 0; field.V[k] = 0;
+      }
+      Vmag[k] = Math.sqrt(field.U[k] * field.U[k] + field.V[k] * field.V[k]);
+    }
+  }
+  field.Vmag = Vmag; field.inside = inside;
+  return field;
+}
+function inPolygon(px, py, X, Y) {
+  var n = X.length, ins = false;
+  for (var i = 0, j = n - 1; i < n; j = i++) {
+    var xi = X[i], yi = Y[i], xj = X[j], yj = Y[j];
+    // on an edge counts as on the airfoil (inpolygon's "on")
+    var cross = (px - xi) * (yj - yi) - (py - yi) * (xj - xi);
+    if (Math.abs(cross) < 1e-14 && px >= Math.min(xi, xj) && px <= Math.max(xi, xj) && py >= Math.min(yi, yj) && py <= Math.max(yi, yj)) return true;
+    if ((yi > py) !== (yj > py) && px < (xj - xi) * (py - yi) / (yj - yi) + xi) ins = !ins;
+  }
+  return ins;
+}
+/* CORE END */
+
+/* PLOT START: MATLAB R2024a default figure style (white axes, Helvetica, inward ticks, light grid),
+   so each figure looks the way the script draws it. */
+var FONT = 'Helvetica, Arial, sans-serif', AXC = 'rgb(38,38,38)', GRIDC = 'rgba(38,38,38,0.15)';
+var C_BLUE1 = 'rgb(0,114,189)', C_ORANGE = 'rgb(217,83,25)';     // default colors 1 and 2
+var HAIR = 0.5; // set per figure to one device pixel
+var C_K = 'rgb(0,0,0)', C_B = 'rgb(0,0,255)', C_R = 'rgb(255,0,0)'; // 'k', 'b', 'r'
+var TEXSYM = { alpha: '\\u03b1', gamma: '\\u03b3', circ: '\\u00b0', beta: '\\u03b2', theta: '\\u03b8', lambda: '\\u03bb' };
+
+// A figure drawn in w x h logical pixels (MATLAB's pixel sizes) and shown cssW pixels wide;
+// on a narrow screen the whole figure is scaled down, like a smaller picture of the same window.
+function makeFig(canvas, w, h, cssW) {
+  cssW = cssW || w;
+  var dpr = Math.min(window.devicePixelRatio || 1, 3), s = cssW * dpr / w;
+  canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(h * s); canvas.style.height = (h * cssW / w) + 'px';
+  var ctx = canvas.getContext('2d');
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  HAIR = 1 / s;                        // 0.5-point lines: one device pixel
+  return { ctx: ctx, w: w, h: h, s: s };
+}
+function posRect(fig, p) { return { x: p[0] * fig.w, y: fig.h - (p[1] + p[3]) * fig.h, w: p[2] * fig.w, h: p[3] * fig.h }; }
+
+// TeX subset used by the script: \\alpha \\gamma \\circ, x^y, x_y and braces
+function texParse(s) {
+  var out = [], buf = '', i = 0;
+  function sym(at) { var m = /^\\\\([a-zA-Z]+)/.exec(s.slice(at)); return m ? [TEXSYM[m[1]] || m[1], m[0].length] : null; }
+  function group() {
+    if (s[i] === '{') { var j = s.indexOf('}', i), g = s.slice(i + 1, j); i = j + 1; return g.replace(/\\\\([a-zA-Z]+)/g, function (_, n) { return TEXSYM[n] || n; }); }
+    if (s[i] === '\\\\') { var q = sym(i); if (q) { i += q[1]; return q[0]; } }
+    return s[i++];
+  }
+  while (i < s.length) {
+    var ch = s[i];
+    if (ch === '\\\\') { var q = sym(i); if (q) { buf += q[0]; i += q[1]; continue; } }
+    if (ch === '^' || ch === '_') { if (buf) { out.push({ t: buf, m: 0 }); buf = ''; } i++; out.push({ t: group(), m: ch === '^' ? 1 : -1 }); continue; }
+    buf += ch; i++;
+  }
+  if (buf) out.push({ t: buf, m: 0 });
+  return out;
+}
+function texWidth(ctx, s, size, bold) {
+  var w = 0; texParse(s).forEach(function (t) { ctx.font = (bold ? 'bold ' : '') + (t.m ? size * 0.7 : size) + 'px ' + FONT; w += ctx.measureText(t.t).width; });
+  return w;
+}
+// o: size, bold, align (left|center|right), base (alpha|middle|top|bottom), rot, color
+function tex(ctx, s, x, y, o) {
+  var size = o.size, parts = [], w = 0;
+  texParse(s).forEach(function (t) {
+    var fs = t.m ? size * 0.7 : size; ctx.font = (o.bold ? 'bold ' : '') + fs + 'px ' + FONT;
+    var tw = ctx.measureText(t.t).width; parts.push({ t: t.t, fs: fs, w: tw, dy: t.m === 1 ? -size * 0.4 : t.m === -1 ? size * 0.25 : 0 }); w += tw;
+  });
+  ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(o.rot);
+  var x0 = o.align === 'center' ? -w / 2 : o.align === 'right' ? -w : 0;
+  var yb = o.base === 'middle' ? size * 0.36 : o.base === 'top' ? size * 0.78 : o.base === 'bottom' ? -size * 0.22 : 0;
+  ctx.fillStyle = o.color || AXC; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  parts.forEach(function (p) { ctx.font = (o.bold ? 'bold ' : '') + p.fs + 'px ' + FONT; ctx.fillText(p.t, x0, yb + p.dy); x0 += p.w; });
+  ctx.restore();
+  return w;
+}
+
+// Automatic limits snapped to "nice" ticks (1, 2, 5 x 10^k), at most maxT ticks
+function autoTicks(lo, hi, maxT) {
+  if (!(hi > lo)) { lo -= 1; hi += 1; }
+  var e = Math.floor(Math.log10((hi - lo) / maxT)) - 1, st, a, b;
+  for (var k = 0; k < 8; k++) for (var s = 0; s < 3; s++) {
+    st = [1, 2, 5][s] * Math.pow(10, e + k);
+    a = Math.floor(lo / st + 1e-9); b = Math.ceil(hi / st - 1e-9);
+    if (b - a + 1 <= maxT) return { lim: [a * st, b * st], step: st };
+  }
+  return { lim: [lo, hi], step: (hi - lo) / 4 };
+}
+function ticksWithin(lim, maxT) {   // ticks for fixed limits
+  var r = autoTicks(lim[0], lim[1], maxT), st = r.step;
+  while (true) {
+    var a = Math.ceil(lim[0] / st - 1e-9), b = Math.floor(lim[1] / st + 1e-9), t = [];
+    for (var k = a; k <= b; k++) t.push(k * st);
+    if (t.length <= maxT || st > 1e9) return { ticks: t, step: st };
+    st = nextStep(st);
+  }
+}
+function nextStep(st) { var e = Math.pow(10, Math.floor(Math.log10(st) + 1e-9)), m = Math.round(st / e); return (m === 1 ? 2 : m === 2 ? 5 : 10) * e; }
+function tickList(lim, st) { var a = Math.ceil(lim[0] / st - 1e-9), b = Math.floor(lim[1] / st + 1e-9), t = []; for (var k = a; k <= b; k++) t.push(k * st); return t; }
+function fmtTick(v, st) {
+  var d = Math.max(0, Math.ceil(-Math.log10(st) - 1e-9));
+  if (Math.abs(st * Math.pow(10, d) - Math.round(st * Math.pow(10, d))) > 1e-6) d++;
+  var s = v.toFixed(d);
+  if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\\.$/, '');
+  return s === '-0' ? '0' : s;
+}
+// y data range of the points inside the x-limits (MATLAB fits automatic y-limits to the visible x-range)
+function dataRangeIn(series, xl) {
+  var lo = Infinity, hi = -Infinity;
+  series.forEach(function (s) { for (var i = 0; i < s.x.length; i++) { var x = s.x[i], v = s.y[i]; if (x >= xl[0] && x <= xl[1] && isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } } });
+  return [lo, hi];
+}
+function dataRange(series, key) {
+  var lo = Infinity, hi = -Infinity;
+  series.forEach(function (s) { var a = s[key]; for (var i = 0; i < a.length; i++) { var v = a[i]; if (isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } } });
+  return [lo, hi];
+}
+
+// One 2-D axes. A: pos, series [{x, y, color, lw, marker, ms, name, line}], xlim/ylim (optional),
+// title, xlabel, ylabel, grid, legend: 'northeast' | 'best' | null, equal, under (callback drawing images first)
+function axes2d(fig, A) {
+  var ctx = fig.ctx, r = posRect(fig, A.pos), series = A.series || [];
+  var maxTx = Math.max(3, Math.min(11, Math.floor(r.w / 38))), maxTy = Math.max(3, Math.min(11, Math.floor(r.h / 30)));
+  var xl, yl, xt, yt, xs, ys;
+  if (A.xlim) { xl = A.xlim; } else { var ax = autoTicks(dataRange(series, 'x')[0], dataRange(series, 'x')[1], maxTx); xl = ax.lim; }
+  if (A.ylim) { yl = A.ylim; } else { var yr = dataRangeIn(series, xl); var ay = autoTicks(yr[0], yr[1], maxTy); yl = ay.lim; }
+  if (A.equal) {   // axis equal: same scale on x and y, plot box centered in its position
+    var ar = (xl[1] - xl[0]) / (yl[1] - yl[0]);
+    if (r.w / r.h > ar) { var nw = r.h * ar; r.x += (r.w - nw) / 2; r.w = nw; } else { var nh = r.w / ar; r.y += (r.h - nh) / 2; r.h = nh; }
+    maxTx = Math.max(2, Math.min(11, Math.floor(r.w / 38))); maxTy = Math.max(2, Math.min(11, Math.floor(r.h / 30)));
+  }
+  var tx = ticksWithin(xl, maxTx), ty = ticksWithin(yl, maxTy);
+  xt = tx.ticks; yt = ty.ticks;
+  var sx = function (v) { return r.x + (v - xl[0]) / (xl[1] - xl[0]) * r.w; };
+  var sy = function (v) { return r.y + r.h - (v - yl[0]) / (yl[1] - yl[0]) * r.h; };
+  r.xl = xl; r.yl = yl;
+  if (A.under) { ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); A.under(ctx, sx, sy, r); ctx.restore(); }
+  if (A.grid) {
+    ctx.strokeStyle = GRIDC; ctx.lineWidth = HAIR; ctx.beginPath();
+    xt.forEach(function (v) { var X = Math.round(sx(v)) + 0.25; ctx.moveTo(X, r.y); ctx.lineTo(X, r.y + r.h); });
+    yt.forEach(function (v) { var Y = Math.round(sy(v)) + 0.25; ctx.moveTo(r.x, Y); ctx.lineTo(r.x + r.w, Y); });
+    ctx.stroke();
+  }
+  ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip();
+  series.forEach(function (s) {
+    if (s.line !== false) {
+      ctx.strokeStyle = s.color; ctx.lineWidth = s.lw || 0.5; ctx.lineJoin = 'round'; ctx.beginPath();
+      for (var i = 0; i < s.x.length; i++) { var X = sx(s.x[i]), Y = sy(s.y[i]); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+      ctx.stroke();
+    }
+  });
+  if (A.over) A.over(ctx, sx, sy, r);
+  ctx.restore();
+  series.forEach(function (s) {
+    if (s.marker === 'o') {
+      ctx.fillStyle = s.color; ctx.strokeStyle = s.color; ctx.lineWidth = 0.5;
+      for (var i = 0; i < s.x.length; i++) { ctx.beginPath(); ctx.arc(sx(s.x[i]), sy(s.y[i]), (s.ms || 6) / 2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    }
+  });
+  // axis lines (Box off: left and bottom only), inward ticks, labels
+  var tl = 0.01 * Math.max(r.w, r.h);
+  ctx.strokeStyle = AXC; ctx.lineWidth = HAIR; ctx.beginPath();
+  ctx.moveTo(r.x, r.y); ctx.lineTo(r.x, r.y + r.h); ctx.lineTo(r.x + r.w, r.y + r.h);
+  xt.forEach(function (v) { var X = sx(v); ctx.moveTo(X, r.y + r.h); ctx.lineTo(X, r.y + r.h - tl); });
+  yt.forEach(function (v) { var Y = sy(v); ctx.moveTo(r.x, Y); ctx.lineTo(r.x + tl, Y); });
+  ctx.stroke();
+  ctx.fillStyle = AXC; ctx.font = '10px ' + FONT; ctx.textBaseline = 'alphabetic';
+  ctx.textAlign = 'center'; xt.forEach(function (v) { ctx.fillText(fmtTick(v, tx.step), sx(v), r.y + r.h + 13); });
+  ctx.textAlign = 'right'; var ylw = 0;
+  yt.forEach(function (v) { var s = fmtTick(v, ty.step); ylw = Math.max(ylw, ctx.measureText(s).width); ctx.fillText(s, r.x - 5, sy(v) + 3.5); });
+  if (A.xlabel) tex(ctx, A.xlabel, r.x + r.w / 2, r.y + r.h + 29, { size: 11, align: 'center' });
+  if (A.ylabel) tex(ctx, A.ylabel, r.x - ylw - 12, r.y + r.h / 2, { size: 11, align: 'center', rot: -Math.PI / 2 });
+  if (A.title) tex(ctx, A.title, r.x + r.w / 2, r.y - 7, { size: 11, bold: true, align: 'center', color: '#000' });
+  if (A.legend) legend(ctx, r, series, A.legend, sx, sy);
+  return { r: r, sx: sx, sy: sy };
+}
+
+function legend(ctx, r, series, loc, sx, sy) {
+  var items = series.filter(function (s) { return s.name; }), fs = 9, rowH = 12.5, tokW = 30, padL = 4, gap = 4, padR = 6;
+  var tw = 0; items.forEach(function (s) { tw = Math.max(tw, texWidth(ctx, s.name, fs)); });
+  var W = padL + tokW + gap + tw + padR, H = 3 + rowH * items.length + 2;
+  // 'northeast' sits 7.5 px in from the corner; MATLAB's 'best' leaves more room (about 12 px across, 25 px down/up)
+  var ix = loc === 'best' ? 12 : 7.5, it = loc === 'best' ? 25 : 7.5, ib = loc === 'best' ? 27 : 7.5;
+  var spots = {
+    northeast: [r.x + r.w - W - ix, r.y + it], southeast: [r.x + r.w - W - ix, r.y + r.h - H - ib],
+    northwest: [r.x + ix, r.y + it], southwest: [r.x + ix, r.y + r.h - H - ib],
+    north: [r.x + (r.w - W) / 2, r.y + it], south: [r.x + (r.w - W) / 2, r.y + r.h - H - ib],
+    east: [r.x + r.w - W - ix, r.y + (r.h - H) / 2], west: [r.x + ix, r.y + (r.h - H) / 2]
+  };
+  var at = spots[loc];
+  if (loc === 'best') {   // fewest data points under the legend; ties go to the first in this order
+    var best = Infinity;
+    ['northeast', 'southeast', 'northwest', 'southwest', 'north', 'south', 'east', 'west'].forEach(function (k) {
+      var p = spots[k], n = 0;
+      series.forEach(function (s) {
+        for (var i = 0; i < s.x.length; i++) { var X = sx(s.x[i]), Y = sy(s.y[i]); if (X >= p[0] - 4 && X <= p[0] + W + 4 && Y >= p[1] - 4 && Y <= p[1] + H + 4) n += s.marker ? 50 : 1; }
+        if (s.line !== false) for (var j = 1; j < s.x.length; j++) {   // also count segment midpoints, for sparse lines
+          var Xm = (sx(s.x[j]) + sx(s.x[j - 1])) / 2, Ym = (sy(s.y[j]) + sy(s.y[j - 1])) / 2;
+          if (Xm >= p[0] && Xm <= p[0] + W && Ym >= p[1] && Ym <= p[1] + H) n++;
+        }
+      });
+      if (n < best) { best = n; at = p; }
+    });
+  }
+  var x0 = Math.round(at[0]) + 0.5, y0 = Math.round(at[1]) + 0.5;
+  ctx.fillStyle = '#fff'; ctx.fillRect(x0, y0, W, H);
+  ctx.strokeStyle = AXC; ctx.lineWidth = HAIR; ctx.strokeRect(x0, y0, W, H);
+  items.forEach(function (s, k) {
+    var yc = y0 + 3 + rowH * (k + 0.5) - 0.5;
+    if (s.line !== false) { ctx.strokeStyle = s.color; ctx.lineWidth = s.lw || 0.5; ctx.beginPath(); ctx.moveTo(x0 + padL, yc); ctx.lineTo(x0 + padL + tokW, yc); ctx.stroke(); }
+    if (s.marker === 'o') { ctx.fillStyle = s.color; ctx.strokeStyle = s.color; ctx.lineWidth = 0.5; ctx.beginPath(); ctx.arc(x0 + padL + tokW / 2, yc, (s.ms || 6) / 2, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); }
+    tex(ctx, s.name, x0 + padL + tokW + gap, yc, { size: fs, base: 'middle', color: '#000' });
+  });
+}
+
+// MATLAB's jet(m)
+function jetMap(m) {
+  var n = Math.ceil(m / 4), u = [], i;
+  for (i = 1; i <= n; i++) u.push(i / n);
+  for (i = 1; i <= n - 1; i++) u.push(1);
+  for (i = n; i >= 1; i--) u.push(i / n);
+  var base = Math.ceil(n / 2) - (m % 4 === 1 ? 1 : 0), g = [], r = [], b = [];
+  for (i = 1; i <= u.length; i++) { var gi = base + i; if (gi <= m) g.push(gi); if (gi + n <= m) r.push(gi + n); if (gi - n >= 1) b.push(gi - n); }
+  var J = []; for (i = 0; i < m; i++) J.push([0, 0, 0]);
+  r.forEach(function (k, j) { J[k - 1][0] = u[j]; });
+  g.forEach(function (k, j) { J[k - 1][1] = u[j]; });
+  b.forEach(function (k, j) { J[k - 1][2] = u[u.length - b.length + j]; });
+  return J.map(function (c) { return [Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255)]; });
+}
+var JET = jetMap(256);
+function cmapIndex(v, clim) { var k = Math.floor((v - clim[0]) / (clim[1] - clim[0]) * 256); return k < 0 ? 0 : k > 255 ? 255 : k; }
+
+// contourf(Xg,Yg,Vmag,100,'LineStyle','none') with clim: each band takes the color of its lower level
+function contourfImage(ctx, r, grid, Z, nlev, clim) {
+  var dpr = ctx.getTransform().a;
+  var zmin = Infinity, zmax = -Infinity, i;
+  for (i = 0; i < Z.length; i++) { if (Z[i] < zmin) zmin = Z[i]; if (Z[i] > zmax) zmax = Z[i]; }
+  var step = (zmax - zmin) / (nlev + 1);
+  var W = Math.max(1, Math.round(r.w * dpr)), H = Math.max(1, Math.round(r.h * dpr));
+  var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H;
+  var tc = tmp.getContext('2d'), img = tc.createImageData(W, H), d = img.data;
+  var NX = grid.nx, NY = grid.ny, gx0 = grid.xg[0], gdx = grid.xg[1] - grid.xg[0], gy0 = grid.yg[0], gdy = grid.yg[1] - grid.yg[0];
+  for (var py = 0; py < H; py++) {
+    var y = r.yl[1] - (py + 0.5) / H * (r.yl[1] - r.yl[0]), fy = (y - gy0) / gdy;
+    var j = Math.min(NY - 2, Math.max(0, Math.floor(fy))), b = Math.min(1, Math.max(0, fy - j));
+    for (var px = 0; px < W; px++) {
+      var x = r.xl[0] + (px + 0.5) / W * (r.xl[1] - r.xl[0]), fx = (x - gx0) / gdx;
+      var k = Math.min(NX - 2, Math.max(0, Math.floor(fx))), a = Math.min(1, Math.max(0, fx - k));
+      var q = j * NX + k, z = (Z[q] * (1 - a) + Z[q + 1] * a) * (1 - b) + (Z[q + NX] * (1 - a) + Z[q + NX + 1] * a) * b;
+      var band = Math.floor((z - zmin) / step + 1e-12); if (band > nlev) band = nlev; if (band < 0) band = 0;
+      var c = JET[cmapIndex(zmin + band * step, clim)], o = (py * W + px) * 4;
+      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+    }
+  }
+  tc.putImageData(img, 0, 0);
+  var t = ctx.getTransform(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(tmp, Math.round(r.x * t.a), Math.round(r.y * t.d), W, H);
+  ctx.restore();
+}
+// streamslice(Xg,Yg,U,V,density): evenly spaced streamlines with arrowheads, drawn the way MATLAB's
+// streamslice does (seeds on a 20*density grid, a line stops where another line already passes)
+function streamslice(grid, U, V, density) {
+  var NX = grid.nx, NY = grid.ny, x0 = grid.xg[0], x1 = grid.xg[NX - 1], y0 = grid.yg[0], y1 = grid.yg[NY - 1];
+  var gdx = (x1 - x0) / (NX - 1), gdy = (y1 - y0) / (NY - 1), nS = Math.ceil(20 * density), nE = Math.ceil(80 * density);
+  var used = new Uint8Array(nS * nS), occ = new Int32Array(nE * nE).fill(-1), lines = [], h = 0.5 * Math.min(gdx, gdy);
+  function vel(x, y) {
+    var fx = (x - x0) / gdx, fy = (y - y0) / gdy;
+    if (fx < 0 || fy < 0 || fx > NX - 1 || fy > NY - 1) return null;
+    var k = Math.min(NX - 2, Math.floor(fx)), j = Math.min(NY - 2, Math.floor(fy)), a = fx - k, b = fy - j, q = j * NX + k;
+    return [(U[q] * (1 - a) + U[q + 1] * a) * (1 - b) + (U[q + NX] * (1 - a) + U[q + NX + 1] * a) * b,
+            (V[q] * (1 - a) + V[q + 1] * a) * (1 - b) + (V[q + NX] * (1 - a) + V[q + NX + 1] * a) * b];
+  }
+  function ecell(x, y) { var c = Math.min(nE - 1, Math.floor((x - x0) / (x1 - x0) * nE)), r = Math.min(nE - 1, Math.floor((y - y0) / (y1 - y0) * nE)); return r * nE + c; }
+  function scell(x, y) { var c = Math.min(nS - 1, Math.floor((x - x0) / (x1 - x0) * nS)), r = Math.min(nS - 1, Math.floor((y - y0) / (y1 - y0) * nS)); return r * nS + c; }
+  function trace(x, y, dir, id) {
+    var pts = [x, y], cell = ecell(x, y), maxSteps = 6 * (NX + NY);
+    for (var s = 0; s < maxSteps; s++) {
+      var v = vel(x, y); if (!v) break;
+      var m = Math.sqrt(v[0] * v[0] + v[1] * v[1]); if (m < 1e-9) break;
+      var xm = x + dir * 0.5 * h * v[0] / m, ym = y + dir * 0.5 * h * v[1] / m, v2 = vel(xm, ym); if (!v2) break;
+      var m2 = Math.sqrt(v2[0] * v2[0] + v2[1] * v2[1]); if (m2 < 1e-9) break;
+      var xn = x + dir * h * v2[0] / m2, yn = y + dir * h * v2[1] / m2;
+      if (xn < x0 || xn > x1 || yn < y0 || yn > y1) break;
+      var c = ecell(xn, yn);
+      if (c !== cell) { if (occ[c] !== -1) break; occ[c] = id; cell = c; }
+      used[scell(xn, yn)] = 1;
+      x = xn; y = yn; pts.push(x, y);
+    }
+    return pts;
+  }
+  for (var c = 0; c < nS; c++) for (var r = 0; r < nS; r++) {
+    if (used[r * nS + c]) continue;
+    used[r * nS + c] = 1;
+    var xs = x0 + (c + 0.5) * (x1 - x0) / nS, ys = y0 + (r + 0.5) * (y1 - y0) / nS, e = ecell(xs, ys);
+    if (occ[e] !== -1) continue;
+    var v = vel(xs, ys); if (!v || Math.sqrt(v[0] * v[0] + v[1] * v[1]) < 1e-9) continue;
+    var id = lines.length; occ[e] = id;
+    var back = trace(xs, ys, -1, id), fwd = trace(xs, ys, 1, id), pts = [];
+    for (var i = back.length - 2; i >= 2; i -= 2) pts.push(back[i], back[i + 1]);
+    for (i = 0; i < fwd.length; i++) pts.push(fwd[i]);
+    if (pts.length >= 4) lines.push(pts);
+  }
+  return lines;
+}
+function drawStreamslice(ctx, sx, sy, lines, spacing, color) {
+  ctx.strokeStyle = color; ctx.lineWidth = HAIR; ctx.lineJoin = 'round'; ctx.beginPath();
+  lines.forEach(function (p) { ctx.moveTo(sx(p[0]), sy(p[1])); for (var i = 2; i < p.length; i += 2) ctx.lineTo(sx(p[i]), sy(p[i + 1])); });
+  ctx.stroke();
+  // arrowheads every 'spacing' along each line, starting at a different point on each line
+  var al = Math.max(1.6, (sx(spacing) - sx(0)) * 0.11);
+  ctx.beginPath();
+  lines.forEach(function (p, li) {
+    var s = 0, next = ((li * 0.6180339887) % 1) * spacing;
+    for (var i = 2; i < p.length; i += 2) {
+      var dx = p[i] - p[i - 2], dy = p[i + 1] - p[i - 1], ds = Math.sqrt(dx * dx + dy * dy);
+      s += ds;
+      if (s >= next && ds > 0) {
+        next += spacing;
+        var X = sx(p[i]), Y = sy(p[i + 1]), ux = sx(p[i]) - sx(p[i - 2]), uy = sy(p[i + 1]) - sy(p[i - 1]), um = Math.sqrt(ux * ux + uy * uy);
+        if (um === 0) continue; ux /= um; uy /= um;
+        var ca = Math.cos(0.4), sa = Math.sin(0.4);
+        ctx.moveTo(X - al * (ux * ca - uy * sa), Y - al * (uy * ca + ux * sa)); ctx.lineTo(X, Y);
+        ctx.lineTo(X - al * (ux * ca + uy * sa), Y - al * (uy * ca - ux * sa));
+      }
+    }
+  });
+  ctx.stroke();
+}
+function colorbar(fig, pos, clim, ticks, label) {
+  var ctx = fig.ctx, r = posRect(fig, pos), W = Math.max(1, Math.round(r.w * fig.s)), H = Math.max(1, Math.round(r.h * fig.s));
+  var t = ctx.getTransform(); ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  var tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; var tc = tmp.getContext('2d'), img = tc.createImageData(W, H);
+  for (var py = 0; py < H; py++) {
+    var c = JET[Math.min(255, Math.floor((1 - (py + 0.5) / H) * 256))];
+    for (var px = 0; px < W; px++) { var o = (py * W + px) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
+  }
+  tc.putImageData(img, 0, 0); ctx.drawImage(tmp, Math.round(r.x * t.a), Math.round(r.y * t.d), W, H); ctx.restore();
+  ctx.strokeStyle = AXC; ctx.lineWidth = HAIR; ctx.strokeRect(r.x, r.y, r.w, r.h);
+  var tl = 0.25 * r.w; ctx.beginPath(); ctx.fillStyle = AXC; ctx.font = '9px ' + FONT; ctx.textAlign = 'left'; var lw = 0;
+  ticks.forEach(function (v) {
+    var Y = r.y + r.h - (v - clim[0]) / (clim[1] - clim[0]) * r.h;
+    ctx.moveTo(r.x, Y); ctx.lineTo(r.x + tl, Y); ctx.moveTo(r.x + r.w, Y); ctx.lineTo(r.x + r.w - tl, Y);
+    var s = String(+v.toFixed(4)); lw = Math.max(lw, ctx.measureText(s).width); ctx.fillText(s, r.x + r.w + 4, Y + 3);
+  });
+  ctx.stroke();
+  tex(ctx, label, r.x + r.w + 4 + lw + 9, r.y + r.h / 2, { size: 10, align: 'center', rot: -Math.PI / 2 });
+}
+/* PLOT END */
+
+/* APP START: runs the script and draws Figures 1-6 and the Command Window output */
+var $ = function (id) { return document.getElementById(id); };
+var STATE = null, BUSY = false;
+var POS = [0.1300, 0.1100, 0.7750, 0.8150];                                    // default axes position
+var SUBPOS = [[0.1300, 0.1100, 0.2134, 0.8150], [0.4108, 0.1100, 0.2134, 0.8150], [0.6916, 0.1100, 0.2134, 0.8150]];
+var ALPHAS = [0, 10, 20];
+
+function sprintfS(v) { return (v < 0 || (v === 0 && 1 / v < 0) ? '-' : '+') + Math.abs(v).toFixed(6); }
+function pad2(n) { return (n < 10 ? ' ' : '') + n; }
+function setStatus(s) { $('status').textContent = s; }
+function yieldNow() { return new Promise(function (res) { setTimeout(res, 0); }); }
+function report() { try { parent.postMessage({ type: 'solver-height', h: document.documentElement.scrollHeight }, '*'); } catch (e) {} }
+
+function canvasSize(id, aspect, minH, minW) {
+  var c = $(id), css = Math.max(200, Math.floor(c.parentNode.clientWidth)), w = Math.max(css, minW || 480);
+  return { c: c, w: w, h: Math.max(minH || 0, Math.round(w * aspect)), css: css };
+}
+function blank(id, aspect, minH, minW) { var s = canvasSize(id, aspect, minH, minW); makeFig(s.c, s.w, s.h, s.css); }
+
+// Figures 1-3: NACA xxxx Vortex Strength Distribution
+function drawVortex(id, k) {
+  var S = STATE, R = S.res[k], half = PANELS / 2, s = canvasSize(id, 0.75), fig = makeFig(s.c, s.w, s.h, s.css);
+  axes2d(fig, {
+    pos: POS, grid: true, legend: 'northeast', xlim: [0, 0.99],
+    series: [
+      { x: S.g.x.subarray(half), y: R.lambda.subarray(half), color: C_BLUE1, lw: 1.5, name: 'Upper Surface' },
+      { x: S.g.x.subarray(0, half), y: R.lambda.subarray(0, half), color: C_ORANGE, lw: 1.5, name: 'Lower Surface' }
+    ],
+    title: 'NACA ' + S.code + ' Vortex Strength Distribution (\\\\alpha = ' + ALPHAS[k] + '^\\\\circ, Panels = ' + PANELS + ')',
+    xlabel: 'x/c', ylabel: 'Vortex Strength (\\\\gamma)'
+  });
+}
+// Figure 4: NACA xxxx Pressure Distribution
+function drawCp() {
+  var S = STATE, s = canvasSize('f4', 0.75), fig = makeFig(s.c, s.w, s.h, s.css), colors = [C_K, C_B, C_R];
+  axes2d(fig, {
+    pos: POS, grid: true, legend: 'best', xlim: [0, 0.98],
+    series: S.res.map(function (R, k) { return { x: S.g.x, y: R.Cp.map(function (v) { return -v; }), color: colors[k], lw: 1.5, name: '\\\\alpha = ' + ALPHAS[k] + '^\\\\circ' }; }),
+    title: 'NACA ' + S.code + ' Pressure Distribution', xlabel: 'x/c', ylabel: '-C_p'
+  });
+}
+// Figure 5: NACA xxxx Velocity Field, three subplots, contourf + streamslice + fill, one shared colorbar
+function drawField(ov) {
+  var S = STATE, s = ov || canvasSize('f5', 0.42, 220, 700), fig = makeFig(s.c, s.w, s.h, s.css);
+  for (var k = 0; k < 3; k++) (function (k) {
+    axes2d(fig, {
+      pos: SUBPOS[k], equal: true, xlim: [-0.5, 2.0], ylim: [-1.0, 1.0],
+      title: '\\\\alpha = ' + ALPHAS[k] + '\\u00b0', xlabel: 'x/c', ylabel: 'y/c',
+      under: function (ctx, sx, sy, r) {
+        contourfImage(ctx, r, S.grid, S.F[k].Vmag, 100, [0, 1.5]);
+        drawStreamslice(ctx, sx, sy, S.lines[k], 0.2, C_BLUE1);
+        ctx.fillStyle = '#000'; ctx.strokeStyle = '#000'; ctx.lineWidth = 0.5; ctx.beginPath();
+        for (var i = 0; i < S.g.X.length; i++) { var X = sx(S.g.X[i]), Y = sy(S.g.Y[i]); if (i) ctx.lineTo(X, Y); else ctx.moveTo(X, Y); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    });
+  })(k);
+  colorbar(fig, [0.92, 0.15, 0.02, 0.7], [0, 1.5], [0, 0.313, 0.626, 0.939, 1.252], '|V|');
+  tex(fig.ctx, 'NACA ' + S.code + ' Velocity Field (Panels = ' + PANELS + ')', fig.w / 2, 20, { size: 12, align: 'center', color: '#000' });
+}
+// Figure 6: NACA xxxx: C_l vs alpha
+function drawCl() {
+  var S = STATE, s = canvasSize('f6', 0.75), fig = makeFig(s.c, s.w, s.h, s.css);
+  var aT = linspace(-5, 25, 100), cT = aT.map(function (a) { return 2 * Math.PI * (a - S.aL0) * Math.PI / 180; });
+  axes2d(fig, {
+    pos: POS, grid: true, legend: 'best',
+    series: [
+      { x: aT, y: cT, color: C_B, lw: 1.5, name: 'Thin Airfoil Theory' },
+      { x: [0, 10, 20], y: S.res.map(function (R) { return R.Cl; }), color: C_K, marker: 'o', ms: 10, line: false, name: 'Panel Method' }
+    ],
+    title: 'NACA ' + S.code + ': C_l vs \\\\alpha', xlabel: '\\\\alpha (degrees)', ylabel: 'C_l'
+  });
+}
+function drawAll() {
+  if (!STATE) return;
+  if (STATE.res) { drawVortex('f1', 0); drawVortex('f2', 1); drawVortex('f3', 2); drawCp(); }
+  if (STATE.F) drawField();
+  if (STATE.aL0 !== undefined) drawCl();
+  report();
+}
+function blanks() { blank('f1', 0.75); blank('f2', 0.75); blank('f3', 0.75); blank('f4', 0.75); blank('f5', 0.42, 220, 700); blank('f6', 0.75); }
+
+function commandWindow(lines, err) {
+  var cw = $('cw'); cw.textContent = lines.join('\\n');
+  if (err) { var e = document.createElement('span'); e.className = 'err'; e.textContent = err; cw.appendChild(e); }
+}
+
+async function runScript() {
+  if (BUSY) return;
+  var code = $('naca').value.trim(), P = parseNACA(code);
+  if (P.error) { commandWindow([], 'Error: ' + P.error); setStatus('Ready'); report(); return; }
+  BUSY = true; $('run').disabled = true;
+  var t0 = performance.now(), N = PANELS, prog = function (f) { setStatus('Busy ' + Math.round(f * 100) + '%'); };
+  STATE = null; commandWindow([]); blanks(); prog(0); await yieldNow();
+  try {
+    var g = airfoilGeometry(P.m, P.p, P.t), I = [], i;
+    for (i = 0; i < N; i++) I.push(new Float64Array(N));
+    for (i = 0; i < N; i += 100) { buildInfluenceRows(g, I, i, Math.min(N, i + 100)); prog(0.04 * (i + 100) / N); await yieldNow(); }
+    applyKutta(I);
+    var piv = new Int32Array(N);
+    for (i = 0; i < N; i += 40) { luColumns(I, piv, i, Math.min(N, i + 40)); prog(0.04 + 0.14 * (i + 40) / N); await yieldNow(); }
+    var res = ALPHAS.map(function (a) { return solveAlpha(g, I, piv, a === 0 ? 0 : a * (Math.PI / 180)); });
+    var out = ALPHAS.map(function (a, k) { return 'alpha = ' + pad2(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl = ' + sprintfS(res[k].Cl); });
+    STATE = { code: code, g: g, res: res };
+    commandWindow(out); drawAll(); await yieldNow();
+    // velocity matrices for alpha = 0, 10, 20
+    var grid = velocityGrid(), F = ALPHAS.map(function (a) { return initField(grid, a * Math.PI / 180); }), lam = res.map(function (R) { return R.lambda; });
+    for (i = 0; i < N; i += 20) { addPanels(grid, g, F, lam, i, Math.min(N, i + 20)); prog(0.18 + 0.78 * (i + 20) / N); await yieldNow(); }
+    F.forEach(function (f) { finishField(grid, g, f); });
+    STATE.grid = grid; STATE.F = F;
+    STATE.lines = F.map(function (f) { return streamslice(grid, f.U, f.V, 2); });
+    // thin airfoil theory comparison and summary
+    var aL0 = thinAirfoil(P.m, P.p); STATE.aL0 = aL0;
+    out.push('', 'Thin airfoil alpha_L0 = ' + aL0.toFixed(3) + ' deg', '');
+    ALPHAS.forEach(function (a, k) {
+      out.push('alpha = ' + pad2(a) + ' deg:  Gamma = ' + sprintfS(res[k].Gamma) + ',  Cl (panel) = ' + sprintfS(res[k].Cl) +
+               ',  Cl (Thin Airfoil Theory) = ' + sprintfS(2 * Math.PI * (a - aL0) * Math.PI / 180));
+    });
+    commandWindow(out); drawAll();
+    setStatus('Ready (' + ((performance.now() - t0) / 1000).toFixed(1) + ' s)');
+  } catch (e) {
+    commandWindow([], 'Error: ' + (e && e.message ? e.message : e)); setStatus('Ready');
+  }
+  BUSY = false; $('run').disabled = false; report();
+}
+
+$('run').addEventListener('click', runScript);
+$('naca').addEventListener('keydown', function (e) { if (e.key === 'Enter') runScript(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { try { parent.postMessage({ type: 'solver-close' }, '*'); } catch (_) {} } });
+var rz = null;
+addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { if (STATE) drawAll(); else blanks(); report(); }, 150); });
+if (window.ResizeObserver) new ResizeObserver(report).observe(document.body);
+blanks(); report();
+runScript();
+/* APP END */
+<\/script>
+</body></html>
+`;
 }
