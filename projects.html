@@ -66,8 +66,7 @@
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
   --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
   --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:#131417;
-  --shadow-name:0 2px 28px rgba(0,0,0,.55);--shadow-label:0 1px 8px rgba(0,0,0,.8);
-  --tick:rgba(200,202,208,.45);--tick-span:rgba(200,202,208,.32);
+  --shadow-name:0 2px 28px rgba(0,0,0,.55);
   --knife-line:rgba(255,250,240,.85);--knife-line0:rgba(255,250,240,0);--knife-ring:rgba(255,250,240,.95);--knife-fill:rgba(7,7,8,.6);--knife-arrow:#fff;
   --cap:#a6a9b0;--cap-b:#d6d7db;
   --stroke-grid:rgba(241,239,233,.045);--stroke-stream:rgba(217,221,227,.34);--stroke-dash:rgba(241,239,233,.45);--stroke-cp:rgba(217,221,227,.24);--stroke-axis:rgba(241,239,233,.35);--stroke-cm:rgba(226,115,74,.62);
@@ -146,15 +145,6 @@ a:hover{text-decoration-color:var(--ember)}
 .sweepv{z-index:0;object-fit:cover}.sweep{z-index:1}
 .hero .name{position:absolute;z-index:3;left:var(--pad);top:clamp(84px,11.5vh,124px);margin:0;font:100 clamp(64px,min(11.6vw,19vh),176px)/.8 var(--display);letter-spacing:-.01em;pointer-events:none;text-shadow:var(--shadow-name)}
 .hero .name span{display:block;padding-left:.32em}
-.side{position:absolute;z-index:3;top:0;visibility:hidden;font:400 12.5px/1 var(--num);color:var(--ink2);letter-spacing:.01em;pointer-events:none;text-shadow:var(--shadow-label)}
-.side.l{left:var(--pad)}.side.r{right:var(--pad)}
-.vert .side{left:auto;right:var(--pad)}
-.vert .side.l{top:72px}.vert .side.r{top:auto;bottom:16px}
-.tag{position:absolute;z-index:3;font:400 12px/1 var(--num);color:var(--ink3);white-space:nowrap;transform:translateX(-50%);pointer-events:none}
-.tag::after{content:"";position:absolute;left:50%;top:calc(100% + 5px);width:1px;height:7px;background:var(--tick)}
-.tag.span::after{left:var(--l,0);right:var(--r,0);width:auto;height:1px;top:calc(100% + 9px);background:var(--tick-span)}
-.vert .tag{transform:translate(-100%,-50%)}
-.vert .tag::after,.vert .tag.span::after{left:calc(100% + 6px);top:50%;width:7px;height:1px;right:auto}
 .knife{position:absolute;z-index:4;top:0;bottom:0;left:var(--kx,100%);width:2px;margin-left:-1px;background:linear-gradient(180deg,var(--knife-line0),var(--knife-line) 9%,var(--knife-line) 91%,var(--knife-line0));cursor:ew-resize;touch-action:none}
 .knife::after{content:"";position:absolute;inset:0 -14px}
 .knife i{position:absolute;left:50%;top:calc(var(--hc,50%) - 17px);width:34px;height:34px;margin-left:-17px;border:1.5px solid var(--knife-ring);border-radius:50%;background:var(--knife-fill);transition:transform .2s,border-color .2s}
@@ -599,7 +589,6 @@ html.modal{overflow:hidden}
       land: { w: 2880, h: 1760, x0: -0.0735, x1: 0.31, c0: 0.15 - 0.3835 * 1760 / 2880, c1: 0.15, sfx: '', vid: 'npr/sweep_land.mp4', fw: 1872, fh: 1144 },
       port: { w: 1080, h: 1920, x0: -0.0735, x1: 0.25, c0: -0.127378125, c1: 0.054590625, sfx: '_p', vid: 'npr/sweep_port.mp4', fw: 1080, fh: 1920 }
     };
-    const BODY = 0.0254;   // outer half-height of the tunnel body
     // [NPR, P0 in kPa, leading shock in mm past the throat], read from the saved solutions
     const LV = [[1.2, 121.6, 6.4], [1.8, 182.4, 25.9], [2.5, 253.3, 37.1], [3.0, 304.0, 56.3], [3.5, 354.6, 71.5], [4.0, 405.3, 90.0], [4.5, 456.0, 111.7], [5.0, 506.6, 123.1], [5.5, 557.3, 138.3], [6.0, 608.0, 139.5]];
     // every frame of the sweep video: [NPR, leading shock in mm past the throat, 1 at the ten computed levels], from
@@ -632,31 +621,8 @@ html.modal{overflow:hidden}
     // screen position of a point x (along the flow) and c (across it)
     const along = x => vert ? g.oy + (x - set.x0) / (set.x1 - set.x0) * g.dh : g.ox + (x - set.x0) / (set.x1 - set.x0) * g.dw;
     const across = c => vert ? g.ox + (c - set.c0) / (set.c1 - set.c0) * g.dw : g.oy + (set.c1 - c) / (set.c1 - set.c0) * g.dh;
-    const nameEl = document.querySelector('.hero .name');
-    const placeTags = () => { document.querySelectorAll('.hero .tag').forEach(t => {
-      if (vert) {
-        t.style.left = (across(-BODY) - 14) + 'px'; t.style.top = along(+t.dataset.x) + 'px';
-      } else {
-        t.style.left = along(+t.dataset.x) + 'px'; t.style.top = (across(BODY) - 30) + 'px';
-        if (t.dataset.from) {
-          const w = along(+t.dataset.to) - along(+t.dataset.from), c = along(+t.dataset.x) - along(+t.dataset.from);
-          t.style.setProperty('--l', (t.offsetWidth / 2 - c) + 'px');
-          t.style.setProperty('--r', (t.offsetWidth / 2 - (w - c)) + 'px');
-        }
-      }
-    });
-      // the knife's handle sits on the tunnel axis
-      hero.style.setProperty('--hc', across(0).toFixed(1) + 'px');
-      // the two view labels sit in the same row, directly above the picture (phones: set in CSS)
-      const sides = [...document.querySelectorAll('.hero .side')];
-      sides.forEach(el => { el.style.top = vert ? '' : (across(BODY) - 30) + 'px'; el.style.visibility = 'visible'; });
-      const blocks = [nameEl, ...sides].map(el => el.getBoundingClientRect());
-      document.querySelectorAll('.hero .tag').forEach(t => {
-        t.style.visibility = '';
-        const r = t.getBoundingClientRect();
-        if (blocks.some(nr => !(r.right < nr.left - 8 || r.left > nr.right + 8 || r.bottom < nr.top - 8 || r.top > nr.bottom + 8))) t.style.visibility = 'hidden';
-      });
-    };
+    // the knife's handle sits on the tunnel axis
+    const placeHandle = () => { hero.style.setProperty('--hc', across(0).toFixed(1) + 'px'); };
 
     // the sweep video (when it plays, the canvas covers the stills)
     let vMode = false, vOn = false, vPlaying = false, vSet = null, vFrame = -1, vDirty = false, vDog = 0, ctx = null, dpr = 1;
@@ -830,7 +796,7 @@ html.modal{overflow:hidden}
     if (reduce.addEventListener) reduce.addEventListener('change', vSync);
 
     const relayout = () => {
-      const changed = pickSet(); geom(); placeTags();
+      const changed = pickSet(); geom(); placeHandle();
       if (changed) { M[front].src = src('mach', cur); S[front].src = src('schl', cur); pos = null; }
       if (vMode) { sizeCanvas(); if (changed) vLoad(vid.currentTime || 0); }
       if (follow) setTarget(vMode && vFrame >= 0 ? shockX(SW.frames[vFrame][1]) : shockAt(cur)); else setTarget(Math.min(target, extent()));
@@ -840,7 +806,7 @@ html.modal{overflow:hidden}
     pickSet(); geom();
     M[0].src = src('mach', 0); S[0].src = src('schl', 0);
     Promise.all([M[0].decode(), S[0].decode()]).catch(() => {}).then(() => {
-      geom(); placeTags();
+      geom(); placeHandle();
       const first = reduce.matches ? 5 : 0;
       if (first) { M[0].src = src('mach', first); S[0].src = src('schl', first); }
       cur = first; readout(first);
