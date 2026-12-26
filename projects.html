@@ -464,7 +464,7 @@ html.modal{overflow:hidden}
     <div class="launch-shade"></div>
     <div class="wrap">
       <p class="launch-title">Engineering projects</p>
-      <p class="launch-sub">Two interactive solvers, a wing spar, Space Shuttle struts, PIV of a Mach 1.6 jet, and a competition robot.</p>
+      <p class="launch-sub">Three interactive tools, Space Shuttle struts, PIV of a Mach 1.6 jet, and a competition robot.</p>
     </div>
   </div>
 </div>
@@ -494,10 +494,19 @@ html.modal{overflow:hidden}
         <p class="sum">A MATLAB script that designs a planar supersonic wind tunnel nozzle. It sizes the throat and the flow from isentropic relations, estimates how long the air tanks can run the tunnel, draws the wall by the method of characteristics from a circular-arc throat, and writes the contour as a STEP file for CAD. The designer runs the same script in your browser, with its Given values as inputs.</p>
         <button class="btn" type="button" data-open-nozzle>Open the designer</button>
       </article>
+      <article class="tool" aria-labelledby="p3">
+        <figure class="fig">
+          <div class="band light"><img src="img/spar-height.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure Height Variation: grey diamonds for the spar height at 11 stations from x = 0 (tip) to 120 in (wall), 4 in out to x = 36 in, then rising to 8 in at the wall, joined by a black curve."></div>
+          <figcaption>Figure 1 of the MATLAB script: the spar height at each station, from the tip (x = 0) to the wall.</figcaption>
+        </figure>
+        <h3 id="p3">Wing spar: optimization and vibration</h3>
+        <p class="course-of">Structures, AEE 300. Runs in your browser.</p>
+        <p class="sum">A MATLAB script that sizes a minimum-weight 2024-T3 aluminum channel spar at 11 stations along a 120 in cantilever under six load cases: local buckling (Bruhn&rsquo;s k<sub>w</sub>) and crippling at a factor of safety of 1.5, fatigue by Miner&rsquo;s rule, the weight and the tip deflection. In your browser it runs with your own material, load and fatigue values, and adds the first three bending modes, checked with Rayleigh&rsquo;s method.</p>
+        <button class="btn" type="button" data-open-spar>Open the spar</button>
+      </article>
     </div>
 
     <ul class="course">
-      <li><p class="of">Structures, AEE 300</p><h4>Wing spar: optimization and vibration</h4><p>Minimum-weight 2024-T3 aluminum channel spar, checked against yield, ultimate, local buckling (Bruhn charts), crippling, and fatigue (Miner's rule). Its first three bending modes came from beam theory, checked with Rayleigh's energy method and Abaqus.</p></li>
       <li><p class="of">Structures, AEE 300</p><h4>Space Shuttle orbiter upper thrust structure</h4><p>Ti-5Al-2.5Sn struts in I-beam, tube, and box-beam forms under combined axial and thermal loads, checked for yield, ultimate, Euler and local buckling, crippling, and deflection across two NASA design cases.</p></li>
       <li><p class="of">Experimental supersonic flow</p><h4>Mach 1.6 dual-stream nozzle: PIV analysis</h4><p>Processed particle image velocimetry data from a supersonic dual-stream nozzle in MATLAB: mean velocity fields, Prandtl&ndash;Meyer expansion calculations, and the shock structure.</p></li>
       <li><p class="of">Robotics, pre-college design lead</p><h4>Autonomous combat robot, International Robot Challenge (Beijing)</h4><p>Led a nine-person team that designed and programmed the robot in SolidWorks and C. I owned the mechanical design, control logic, and strategy; we placed second internationally against Asia-Pacific teams.</p></li>
@@ -540,6 +549,14 @@ html.modal{overflow:hidden}
     <button class="xbtn" type="button" data-close-nozzle aria-label="Close nozzle designer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="dbody"><div id="nozzleEmbed"></div></div>
+</dialog>
+
+<dialog class="tool-dialog" id="sparDialog" aria-labelledby="sparTitle">
+  <div class="dhead">
+    <div><h3 id="sparTitle">Wing spar: optimization and vibration</h3><p>The MATLAB script, run in your browser: change the material, load cases or fatigue values and run it again. The vibration section at the end is added to the script.</p></div>
+    <button class="xbtn" type="button" data-close-spar aria-label="Close wing spar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dbody"><div id="sparEmbed"></div></div>
 </dialog>
 
 <script>
@@ -984,7 +1001,7 @@ html.modal{overflow:hidden}
     }
   }
 
-  // ---------------------------------------------------------------- the two tools open in dialogs and load on first open
+  // ---------------------------------------------------------------- the tools open in dialogs and load on first open
   {
     const tool = (dialogId, embedId, openAttr, closeAttr, title, getHTML, msg) => {
       const dlg = $(dialogId); if (!dlg) return;
@@ -1014,6 +1031,7 @@ html.modal{overflow:hidden}
     };
     tool('solverDialog', 'solverEmbed', 'data-open-solver', 'data-close-solver', 'Interactive vortex panel solver', 'getSolverHTML', 'solver');
     tool('nozzleDialog', 'nozzleEmbed', 'data-open-nozzle', 'data-close-nozzle', 'Interactive supersonic nozzle designer', 'getNozzleHTML', 'nozzle');
+    tool('sparDialog', 'sparEmbed', 'data-open-spar', 'data-close-spar', 'Interactive wing spar design', 'getSparHTML', 'spar');
   }
 }
 </script>

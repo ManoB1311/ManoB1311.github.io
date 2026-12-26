@@ -1129,7 +1129,7 @@ html.modal{overflow:hidden}
     }
   }
 
-  // ---------------------------------------------------------------- the two tools open in dialogs and load on first open
+  // ---------------------------------------------------------------- the tools open in dialogs and load on first open
   {
     const tool = (dialogId, embedId, openAttr, closeAttr, title, getHTML, msg) => {
       const dlg = $(dialogId); if (!dlg) return;
@@ -1159,6 +1159,7 @@ html.modal{overflow:hidden}
     };
     tool('solverDialog', 'solverEmbed', 'data-open-solver', 'data-close-solver', 'Interactive vortex panel solver', 'getSolverHTML', 'solver');
     tool('nozzleDialog', 'nozzleEmbed', 'data-open-nozzle', 'data-close-nozzle', 'Interactive supersonic nozzle designer', 'getNozzleHTML', 'nozzle');
+    tool('sparDialog', 'sparEmbed', 'data-open-spar', 'data-close-spar', 'Interactive wing spar design', 'getSparHTML', 'spar');
   }
 }
 </script>
