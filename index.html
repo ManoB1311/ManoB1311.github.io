@@ -65,7 +65,7 @@
    and the tool windows stay dark in both themes; everything else turns white when the visitor's system is set to light */
 :root,.hero,.page-home .nav:not(.solid):not(.open),.page-projects .nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
-  --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
+  --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--sep:#3b3e45;--page:#070708;--lede:#e2e0da;
   --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:#131417;
   --shadow-name:0 2px 28px rgba(0,0,0,.55);
   --knife-line:rgba(255,250,240,.85);--knife-line0:rgba(255,250,240,0);--knife-ring:rgba(255,250,240,.95);--knife-fill:rgba(7,7,8,.6);--knife-arrow:#fff;
@@ -75,7 +75,7 @@
   --drop-bg:rgba(19,20,23,.98);--drop-shadow:0 18px 44px rgba(0,0,0,.5);--drop-hover:rgba(241,239,233,.06);
 }
 :root{
-  --wrap:1240px;--pad:clamp(20px,4.6vw,64px);
+  --wrap:1240px;--pad:clamp(20px,4.6vw,64px);--sep-gap:clamp(24px,2.6vw,36px);
   --display:"FSEC","Fira Sans Extra Condensed","Fira Sans",system-ui,sans-serif;
   --text:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --num:"B612","Fira Sans",system-ui,sans-serif;
@@ -84,7 +84,7 @@
 @media (prefers-color-scheme:light){
   :root{
     --air:#fff;--page:#fff;--body:#f1f1f1;--ink:#17181b;--ink2:#3b3d43;--grey:#5b5e66;--ink3:#676a72;
-    --ember:#a8481f;--rule:#dfdfdf;--lede:#26272b;
+    --ember:#a8481f;--rule:#dfdfdf;--sep:#c9c9c9;--lede:#26272b;
     --underline:rgba(23,24,27,.28);--nav-bg:rgba(255,255,255,.94);--nav-open:#fff;
     --stroke-grid:rgba(23,24,27,.06);--stroke-stream:rgba(50,52,58,.38);--stroke-dash:rgba(23,24,27,.45);--stroke-cp:rgba(50,52,58,.26);--stroke-axis:rgba(23,24,27,.35);--stroke-cm:rgba(184,72,32,.62);
     --btn-line:rgba(23,24,27,.6);--btn-hover:rgba(168,72,31,.06);
@@ -185,8 +185,18 @@ a:hover{text-decoration-color:var(--ember)}
 .sec>.wrap>h2,.h2{margin:0;font:200 clamp(58px,7.4vw,108px)/.88 var(--display);letter-spacing:-.012em}
 .sec-intro{margin:22px 0 0;max-width:40em;font-size:clamp(17.5px,1.4vw,19px);color:var(--ink2)}
 
-/* research cases */
-.case{margin-top:clamp(56px,7vw,96px)}
+/* research cases. Each case (and the Earlier research block, and each project) starts with a thin line and its title;
+   the line draws in from the left once, as it scrolls into view (drawLines in the script); with reduced motion or
+   without JavaScript it is simply there */
+.case,.more{position:relative;margin-top:clamp(80px,9vw,128px);padding-top:var(--sep-gap)}
+/* the Research menu's target sits below Earlier research's line: keep the line in view after the jump */
+#earlier-research{scroll-margin-top:var(--sep-gap)}
+.case::before,.more::before,.tool::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--sep);transform-origin:0 50%}
+@media (prefers-reduced-motion:no-preference){
+  .sep-js .case:not(.drawn)::before,.sep-js .more:not(.drawn)::before,.sep-js .tool:not(.drawn)::before{transform:scaleX(0)}
+  .case.drawn::before,.more.drawn::before,.tool.drawn::before{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+}
+.chead+.fig{margin-top:clamp(20px,2.2vw,28px)}
 .fig{margin:0}
 .band{background:var(--body);border-radius:3px;padding:clamp(12px,2vw,24px);overflow:hidden}
 .band.light{background:#fff}
@@ -266,7 +276,7 @@ details li::marker{color:var(--ink3)}
 .cbar .lbl{margin-top:22px;font-size:12.5px}
 
 /* earlier research and the university story */
-.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);margin-top:clamp(64px,7vw,104px)}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
 .more h3{margin:0 0 14px;font:300 30px/1.1 var(--display)}
 .rows{margin:0;padding:0;list-style:none}
 .rows li+li{margin-top:20px}
@@ -307,9 +317,12 @@ details li::marker{color:var(--ink3)}
 
 /* projects */
 #projects{padding-top:clamp(40px,6vw,72px)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px)}
-.tool h3{margin:26px 0 0;font:300 clamp(30px,2.8vw,40px)/1.04 var(--display)}
-.tool .sum{max-width:none}
+/* one tool per row, laid out like a research case: line, title, figure, text */
+.tools{display:block}
+.tool{position:relative;padding-top:var(--sep-gap)}
+.tool+.tool{margin-top:clamp(80px,9vw,128px)}
+.tool h3{margin:0;font:300 clamp(30px,2.8vw,40px)/1.04 var(--display)}
+.tool .sum{max-width:62ch}
 .diagram svg{width:100%;height:auto}
 .af-grid line{stroke:var(--stroke-grid);stroke-width:1}
 .af-stream path{fill:none;stroke:var(--stroke-stream);stroke-width:1.4}
@@ -324,6 +337,7 @@ details li::marker{color:var(--ink3)}
 .btn:hover{border-color:var(--ember);background:var(--btn-hover)}
 .btn-note{margin-left:14px;font-size:14px;color:var(--ink3)}
 .course{margin:clamp(64px,8vw,104px) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(32px,5vw,72px)}
+.course li{border-top:1px solid var(--sep);padding-top:18px}
 .course .of{margin:0;font-size:13.5px;color:var(--ink3)}
 .course h4{margin:6px 0 8px;font:300 25px/1.12 var(--display);letter-spacing:.005em}
 .course p{margin:0;font-size:15.5px;color:var(--ink2)}
@@ -485,6 +499,10 @@ html.modal{overflow:hidden}
     <p class="sec-intro">My research has moved from the air one person breathes at their desk, to the wind between buildings that a delivery drone has to fly through, to the flow inside a supersonic wind tunnel.</p>
 
     <article class="case" id="skytop" aria-labelledby="c1">
+      <header class="chead">
+        <h3 id="c1">Taking a supersonic wind tunnel to Mach&nbsp;5</h3>
+        <p class="ctx"><a href="https://ecs.syr.edu/faculty/zigunov/" target="_blank" rel="noopener">Skytop Turbulence Laboratory</a>, with Prof. Fernando Zigunov <span class="when">Jul 2026 to now</span></p>
+      </header>
       <figure class="fig">
         <div class="band light">
           <div class="compare" id="cmp">
@@ -505,8 +523,6 @@ html.modal{overflow:hidden}
       </figure>
       <div class="cbody">
         <div>
-          <h3 id="c1">Taking a supersonic wind tunnel to Mach&nbsp;5</h3>
-          <p class="ctx"><a href="https://ecs.syr.edu/faculty/zigunov/" target="_blank" rel="noopener">Skytop Turbulence Laboratory</a>, with Prof. Fernando Zigunov <span class="when">Jul 2026 to now</span></p>
           <p class="sum">The lab's blowdown tunnel runs at Mach 2 to 3.5. At Mach 5 it needs a pressure ratio of at least 16.2, even with an ideal diffuser, and its 1.10&nbsp;MPa supply gives only about 11. I designed slot ejectors in the diffuser walls, fed from the tunnel's own supply, to hold the shocks downstream of the test section, and I test them in 2D compressible RANS simulations. The nozzle at the top of this page comes from the same project.</p>
           <p class="note2">First-author extended abstract submitted to AIAA AVIATION 2027.</p>
           <details>
@@ -527,6 +543,10 @@ html.modal{overflow:hidden}
     </article>
 
     <article class="case" id="urban-wind" aria-labelledby="c2">
+      <header class="chead">
+        <h3 id="c2">Urban wind for drone delivery and natural ventilation</h3>
+        <p class="ctx"><a href="https://ecs.syr.edu/faculty/sun/lab/members.html" target="_blank" rel="noopener">Sun Aerodynamics Lab</a>, with Prof. Yiyang Sun, SOURCE Bridge Award <span class="when">Jan 2026 to now</span></p>
+      </header>
       <figure class="fig">
         <div class="band">
           <div class="pair">
@@ -538,8 +558,6 @@ html.modal{overflow:hidden}
       </figure>
       <div class="cbody">
         <div>
-          <h3 id="c2">Urban wind for drone delivery and natural ventilation</h3>
-          <p class="ctx"><a href="https://ecs.syr.edu/faculty/sun/lab/members.html" target="_blank" rel="noopener">Sun Aerodynamics Lab</a>, with Prof. Yiyang Sun, SOURCE Bridge Award <span class="when">Jan 2026 to now</span></p>
           <p class="sum">Medical delivery drones take off, cruise, and land in the gusty flow between buildings. I simulated that wind around Upstate Medical University buildings with large eddy simulations to map safe corridors and landing zones. A second project uses the wind pressure on the Syracuse Center of Excellence to guide natural ventilation.</p>
           <p class="note2">Presented at the IBPSA-USA Simulation Showcase, November 2026.</p>
           <details>
@@ -560,6 +578,10 @@ html.modal{overflow:hidden}
     </article>
 
     <article class="case" id="fan-blade-punch" aria-labelledby="c3">
+      <header class="chead">
+        <h3 id="c3">A robot-mounted punch for jet engine fan blades</h3>
+        <p class="ctx">Pursuit Aerospace, Whitesboro, New York <span class="when">Aug 2026 to now</span></p>
+      </header>
       <figure class="fig" data-slides>
         <div class="band bare">
           <div class="slides" role="region" aria-roledescription="carousel" aria-label="Punch animations">
@@ -588,8 +610,6 @@ html.modal{overflow:hidden}
       </figure>
       <div class="cbody">
         <div>
-          <h3 id="c3">A robot-mounted punch for jet engine fan blades</h3>
-          <p class="ctx">Pursuit Aerospace, Whitesboro, New York <span class="when">Aug 2026 to now</span></p>
           <p class="sum">The titanium leading-edge sheaths of Safran LEAP-1B fan blades are seated on their mandrels by hand with a spring hammer punch before heat treatment. Our team is adapting the punch for a robotic arm. I lead the simulation work and designed its floor-anchored cantilever fixture in SolidWorks.</p>
           <details>
             <summary><span class="sw"><span class="a">Show methods</span><span class="b">Hide methods</span></span><i class="pm" aria-hidden="true"></i></summary>
@@ -608,10 +628,12 @@ html.modal{overflow:hidden}
     </article>
 
     <article class="case" id="personal-ventilation" aria-labelledby="c4">
+      <header class="chead">
+        <h3 id="c4">Personal ventilation for energy-efficient comfort</h3>
+        <p class="ctx"><a href="https://beesl.syr.edu/faculty-members/" target="_blank" rel="noopener">BEES Lab</a>, Syracuse Center of Excellence, with Prof. Jianshun Zhang; NSF REU, with Carrier <span class="when">May 2023 to Dec 2025</span></p>
+      </header>
       <div class="cbody solo">
         <div>
-          <h3 id="c4">Personal ventilation for energy-efficient comfort</h3>
-          <p class="ctx"><a href="https://beesl.syr.edu/faculty-members/" target="_blank" rel="noopener">BEES Lab</a>, Syracuse Center of Excellence, with Prof. Jianshun Zhang; NSF REU, with Carrier <span class="when">May 2023 to Dec 2025</span></p>
           <p class="sum">Personal environmental control units deliver conditioned, filtered air to one occupant instead of a whole room. The μX unit stores cooling overnight in phase-change material and releases it during the day, aiming for comfort at up to 50% less energy. I worked on it from retrofitting the units through a field study with more than 120 participants.</p>
           <details>
             <summary><span class="sw"><span class="a">Show methods</span><span class="b">Hide methods</span></span><i class="pm" aria-hidden="true"></i></summary>
@@ -982,6 +1004,25 @@ html.modal{overflow:hidden}
       });
       set(52);
     }
+  }
+
+  // ---------------------------------------------------------------- research cases and projects: the line that starts
+  // each one draws in once, as it scrolls into view (without JavaScript or with reduced motion it is simply there).
+  // It runs on the first frame, after the other scripts have set the layout (the rocket launch grows when it scrubs)
+  {
+    function drawLines() {
+      const lines = [...document.querySelectorAll('.case, .more, .tool')];
+      // lines already on screen stay as they are; only the ones further down are hidden, then drawn on arrival
+      const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * 0.88 && r.bottom > 0; };
+      lines.forEach(el => { if (reduce.matches || !hasIO || onScreen(el)) el.classList.add('drawn'); });
+      document.documentElement.classList.add('sep-js');
+      if (reduce.matches || !hasIO) return;
+      const io = new IntersectionObserver(en => en.forEach(x => {
+        if (x.isIntersecting) { x.target.classList.add('drawn'); io.unobserve(x.target); }
+      }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+      lines.forEach(el => { if (!el.classList.contains('drawn')) io.observe(el); });
+    }
+    requestAnimationFrame(drawLines);
   }
 
   // ---------------------------------------------------------------- key results count up once

@@ -64,7 +64,7 @@
    and the tool windows stay dark in both themes; everything else turns white when the visitor's system is set to light */
 :root,.hero,.page-home .nav:not(.solid):not(.open),.page-projects .nav:not(.solid):not(.open),.launch,.end,footer,.tool-dialog{
   --air:#070708;--body:#131417;--ink:#f1efe9;--ink2:#c9cace;--grey:#a9acb3;--ink3:#8d9097;
-  --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--page:#070708;--lede:#e2e0da;
+  --ember:#f5be7c;--plasma:#9a3049;--rule:#25272c;--sep:#3b3e45;--page:#070708;--lede:#e2e0da;
   --underline:rgba(241,239,233,.32);--nav-bg:rgba(19,20,23,.94);--nav-open:#131417;
   --shadow-name:0 2px 28px rgba(0,0,0,.55);
   --knife-line:rgba(255,250,240,.85);--knife-line0:rgba(255,250,240,0);--knife-ring:rgba(255,250,240,.95);--knife-fill:rgba(7,7,8,.6);--knife-arrow:#fff;
@@ -74,7 +74,7 @@
   --drop-bg:rgba(19,20,23,.98);--drop-shadow:0 18px 44px rgba(0,0,0,.5);--drop-hover:rgba(241,239,233,.06);
 }
 :root{
-  --wrap:1240px;--pad:clamp(20px,4.6vw,64px);
+  --wrap:1240px;--pad:clamp(20px,4.6vw,64px);--sep-gap:clamp(24px,2.6vw,36px);
   --display:"FSEC","Fira Sans Extra Condensed","Fira Sans",system-ui,sans-serif;
   --text:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --num:"B612","Fira Sans",system-ui,sans-serif;
@@ -83,7 +83,7 @@
 @media (prefers-color-scheme:light){
   :root{
     --air:#fff;--page:#fff;--body:#f1f1f1;--ink:#17181b;--ink2:#3b3d43;--grey:#5b5e66;--ink3:#676a72;
-    --ember:#a8481f;--rule:#dfdfdf;--lede:#26272b;
+    --ember:#a8481f;--rule:#dfdfdf;--sep:#c9c9c9;--lede:#26272b;
     --underline:rgba(23,24,27,.28);--nav-bg:rgba(255,255,255,.94);--nav-open:#fff;
     --stroke-grid:rgba(23,24,27,.06);--stroke-stream:rgba(50,52,58,.38);--stroke-dash:rgba(23,24,27,.45);--stroke-cp:rgba(50,52,58,.26);--stroke-axis:rgba(23,24,27,.35);--stroke-cm:rgba(184,72,32,.62);
     --btn-line:rgba(23,24,27,.6);--btn-hover:rgba(168,72,31,.06);
@@ -184,8 +184,18 @@ a:hover{text-decoration-color:var(--ember)}
 .sec>.wrap>h2,.h2{margin:0;font:200 clamp(58px,7.4vw,108px)/.88 var(--display);letter-spacing:-.012em}
 .sec-intro{margin:22px 0 0;max-width:40em;font-size:clamp(17.5px,1.4vw,19px);color:var(--ink2)}
 
-/* research cases */
-.case{margin-top:clamp(56px,7vw,96px)}
+/* research cases. Each case (and the Earlier research block, and each project) starts with a thin line and its title;
+   the line draws in from the left once, as it scrolls into view (drawLines in the script); with reduced motion or
+   without JavaScript it is simply there */
+.case,.more{position:relative;margin-top:clamp(80px,9vw,128px);padding-top:var(--sep-gap)}
+/* the Research menu's target sits below Earlier research's line: keep the line in view after the jump */
+#earlier-research{scroll-margin-top:var(--sep-gap)}
+.case::before,.more::before,.tool::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--sep);transform-origin:0 50%}
+@media (prefers-reduced-motion:no-preference){
+  .sep-js .case:not(.drawn)::before,.sep-js .more:not(.drawn)::before,.sep-js .tool:not(.drawn)::before{transform:scaleX(0)}
+  .case.drawn::before,.more.drawn::before,.tool.drawn::before{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+}
+.chead+.fig{margin-top:clamp(20px,2.2vw,28px)}
 .fig{margin:0}
 .band{background:var(--body);border-radius:3px;padding:clamp(12px,2vw,24px);overflow:hidden}
 .band.light{background:#fff}
@@ -265,7 +275,7 @@ details li::marker{color:var(--ink3)}
 .cbar .lbl{margin-top:22px;font-size:12.5px}
 
 /* earlier research and the university story */
-.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);margin-top:clamp(64px,7vw,104px)}
+.more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
 .more h3{margin:0 0 14px;font:300 30px/1.1 var(--display)}
 .rows{margin:0;padding:0;list-style:none}
 .rows li+li{margin-top:20px}
@@ -306,9 +316,12 @@ details li::marker{color:var(--ink3)}
 
 /* projects */
 #projects{padding-top:clamp(40px,6vw,72px)}
-.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,5vw,72px)}
-.tool h3{margin:26px 0 0;font:300 clamp(30px,2.8vw,40px)/1.04 var(--display)}
-.tool .sum{max-width:none}
+/* one tool per row, laid out like a research case: line, title, figure, text */
+.tools{display:block}
+.tool{position:relative;padding-top:var(--sep-gap)}
+.tool+.tool{margin-top:clamp(80px,9vw,128px)}
+.tool h3{margin:0;font:300 clamp(30px,2.8vw,40px)/1.04 var(--display)}
+.tool .sum{max-width:62ch}
 .diagram svg{width:100%;height:auto}
 .af-grid line{stroke:var(--stroke-grid);stroke-width:1}
 .af-stream path{fill:none;stroke:var(--stroke-stream);stroke-width:1.4}
@@ -323,6 +336,7 @@ details li::marker{color:var(--ink3)}
 .btn:hover{border-color:var(--ember);background:var(--btn-hover)}
 .btn-note{margin-left:14px;font-size:14px;color:var(--ink3)}
 .course{margin:clamp(64px,8vw,104px) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(32px,5vw,72px)}
+.course li{border-top:1px solid var(--sep);padding-top:18px}
 .course .of{margin:0;font-size:13.5px;color:var(--ink3)}
 .course h4{margin:6px 0 8px;font:300 25px/1.12 var(--display);letter-spacing:.005em}
 .course p{margin:0;font-size:15.5px;color:var(--ink2)}
@@ -475,32 +489,38 @@ html.modal{overflow:hidden}
 
     <div class="tools">
       <article class="tool" aria-labelledby="p1">
+        <header class="chead">
+          <h3 id="p1">Panel-method airfoil solver</h3>
+          <p class="course-of">Aerodynamics, AEE 342. Runs in your browser.</p>
+        </header>
         <figure class="fig">
           <div class="band light"><img src="img/panel-velocity-field.png" width="1500" height="630" loading="lazy" alt="MATLAB figure of the velocity magnitude around a NACA 4412 airfoil at 0, 10 and 20 degrees angle of attack, coloured from dark blue (still air) to dark red (1.5 times the freestream), with blue streamlines bending over the airfoil."></div>
           <figcaption>Figure 5 of the MATLAB script for the NACA 4412: velocity magnitude and streamlines at 0°, 10° and 20°.</figcaption>
         </figure>
-        <h3 id="p1">Panel-method airfoil solver</h3>
-        <p class="course-of">Aerodynamics, AEE 342. Runs in your browser.</p>
         <p class="sum">A vortex panel method written in MATLAB: 1,000 panels with the Kutta condition give the vortex strength, surface pressure, velocity field and lift at 0°, 10° and 20°, and the lift is compared with thin-airfoil theory. The solver runs the same script in your browser, with the same figures, for any NACA 4-digit airfoil, and adds one angle of attack of your choice and a simple drag estimate at the Reynolds number you enter.</p>
         <button class="btn" type="button" data-open-solver>Open the solver</button>
       </article>
       <article class="tool" aria-labelledby="p2">
+        <header class="chead">
+          <h3 id="p2">Supersonic nozzle designer</h3>
+          <p class="course-of">MATLAB design script. Runs in your browser.</p>
+        </header>
         <figure class="fig">
           <div class="band light"><img src="img/nozzle-wall.png" width="1500" height="332" loading="lazy" alt="MATLAB figure of the Mach 5 nozzle the script designs: two blue walls 101.6 mm apart at the inlet and exit, closing to a 4.07 mm throat at x = 0, with a 100 mm straight section after the 320 mm diverging part."></div>
           <figcaption>Figure 1 of the MATLAB script for its Mach 5 case: the nozzle wall in millimetres.</figcaption>
         </figure>
-        <h3 id="p2">Supersonic nozzle designer</h3>
-        <p class="course-of">MATLAB design script. Runs in your browser.</p>
         <p class="sum">A MATLAB script that designs a planar supersonic wind tunnel nozzle. It sizes the throat and the flow from isentropic relations, estimates how long the air tanks can run the tunnel, draws the wall by the method of characteristics from a circular-arc throat, and writes the contour as a STEP file for CAD. The designer runs the same script in your browser, with its Given values as inputs.</p>
         <button class="btn" type="button" data-open-nozzle>Open the designer</button>
       </article>
       <article class="tool" aria-labelledby="p3">
+        <header class="chead">
+          <h3 id="p3">Wing spar: optimization and vibration</h3>
+          <p class="course-of">Structures, AEE 300. Runs in your browser.</p>
+        </header>
         <figure class="fig">
           <div class="band light"><img src="img/spar-height.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure Height Variation: grey diamonds for the spar height at 11 stations from x = 0 (tip) to 120 in (wall), 4 in out to x = 36 in, then rising to 8 in at the wall, joined by a black curve."></div>
           <figcaption>Figure 1 of the MATLAB script: the spar height at each station, from the tip (x = 0) to the wall.</figcaption>
         </figure>
-        <h3 id="p3">Wing spar: optimization and vibration</h3>
-        <p class="course-of">Structures, AEE 300. Runs in your browser.</p>
         <p class="sum">A MATLAB script that sizes a minimum-weight 2024-T3 aluminum channel spar at 11 stations along a 120 in cantilever under six load cases: local buckling (Bruhn&rsquo;s k<sub>w</sub>) and crippling at a factor of safety of 1.5, fatigue by Miner&rsquo;s rule, the weight and the tip deflection. In your browser it runs with your own material, load and fatigue values, and adds the first three bending modes, checked with Rayleigh&rsquo;s method.</p>
         <button class="btn" type="button" data-open-spar>Open the spar</button>
       </article>
@@ -854,6 +874,25 @@ html.modal{overflow:hidden}
       });
       set(52);
     }
+  }
+
+  // ---------------------------------------------------------------- research cases and projects: the line that starts
+  // each one draws in once, as it scrolls into view (without JavaScript or with reduced motion it is simply there).
+  // It runs on the first frame, after the other scripts have set the layout (the rocket launch grows when it scrubs)
+  {
+    function drawLines() {
+      const lines = [...document.querySelectorAll('.case, .more, .tool')];
+      // lines already on screen stay as they are; only the ones further down are hidden, then drawn on arrival
+      const onScreen = el => { const r = el.getBoundingClientRect(); return r.top < innerHeight * 0.88 && r.bottom > 0; };
+      lines.forEach(el => { if (reduce.matches || !hasIO || onScreen(el)) el.classList.add('drawn'); });
+      document.documentElement.classList.add('sep-js');
+      if (reduce.matches || !hasIO) return;
+      const io = new IntersectionObserver(en => en.forEach(x => {
+        if (x.isIntersecting) { x.target.classList.add('drawn'); io.unobserve(x.target); }
+      }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+      lines.forEach(el => { if (!el.classList.contains('drawn')) io.observe(el); });
+    }
+    requestAnimationFrame(drawLines);
   }
 
   // ---------------------------------------------------------------- key results count up once
