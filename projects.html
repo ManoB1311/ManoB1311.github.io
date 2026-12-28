@@ -274,6 +274,28 @@ details li::marker{color:var(--ink3)}
 .cbar .t{position:absolute;top:14px;transform:translateX(-50%);font:400 11px/1 var(--num)}
 .cbar .lbl{margin-top:22px;font-size:12.5px}
 
+/* Center of Excellence LES: one stage, three views. Top and Side are videos of the same run kept in step; the 3D model
+   is drawn with WebGL on first use, over a still render that stays when WebGL is missing. The switch shows with JavaScript */
+.views-stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px}
+.view{position:absolute;inset:0}
+.view[hidden]{display:none}
+.view img,.view video,.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.view canvas{visibility:hidden}
+.view canvas.live{visibility:visible}
+.view.live picture{visibility:hidden}
+.view[data-view="model"]{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.view[data-view="model"].drag{cursor:grabbing}
+.view[data-view="model"]:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
+.views-bar{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
+.views.ready .views-bar{display:flex}
+.views-pick{display:flex;flex-wrap:wrap;gap:6px}
+.views-bar button{min-height:36px;padding:8px 16px;border:1.5px solid transparent;border-radius:999px;background:none;color:var(--ink2);font:500 15px/1 var(--text);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
+.views-bar button:hover{color:var(--ink);border-color:var(--btn-line)}
+.views-pick button[aria-pressed="true"]{color:var(--ink);border-color:var(--btn-line)}
+.views-pick button[aria-pressed="true"]:hover{border-color:var(--ember);background:var(--btn-hover)}
+.views-play[hidden]{display:none}
+details>.fig{margin-top:22px}
+
 /* earlier research and the university story */
 .more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
 .more h3{margin:0 0 14px;font:300 30px/1.1 var(--display)}
