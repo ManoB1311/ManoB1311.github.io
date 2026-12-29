@@ -198,12 +198,15 @@ a:hover{text-decoration-color:var(--ember)}
 .chead+.fig{margin-top:clamp(20px,2.2vw,28px)}
 .fig{margin:0}
 .band{background:var(--body);border-radius:3px;padding:clamp(12px,2vw,24px);overflow:hidden}
-.band.light{background:#fff}
+/* figures that were made on white (Skytop, the Projects figures): a dark version on the dark plate, the original on white
+   in light mode (figures/dark_variants.py makes the dark versions; <picture> picks one by the system theme) */
+.band.light{background:var(--body)}
+@media (prefers-color-scheme:light){.band.light{background:#fff}}
 .band.bare{background:none}
 .fig figcaption{margin-top:12px;max-width:72ch;font-size:14px;line-height:1.5;color:var(--ink3)}
 /* video slides: each animation plays once, then the next; arrows, dots, a swipe or the arrow keys change slide */
 .slides{position:relative;max-width:720px;margin:0 auto}
-.slides-view{overflow:hidden;aspect-ratio:16/9;background:#fff;border-radius:2px;touch-action:pan-y}
+.slides-view{overflow:hidden;aspect-ratio:16/9;background:var(--page);border-radius:2px;touch-action:pan-y}
 .slides-track{display:flex;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
 .slide{flex:0 0 100%;height:100%}
 .slide video{width:100%;height:100%;object-fit:contain}
@@ -220,7 +223,8 @@ a:hover{text-decoration-color:var(--ember)}
 .slides-dots b{width:0;background:var(--ember);transition:width .25s linear}
 .slides-dots button.on b{width:var(--p,0%)}
 .slides-dots button:hover i{opacity:.8}
-.band>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
+.band>picture{display:block}
+.band>img,.band>picture>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
 .cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:10px}
 .case h3{margin:0;font:300 clamp(32px,3.5vw,48px)/1.02 var(--display);letter-spacing:-.004em;max-width:18em}
 /* pictures first: a case shows its line, title, lab line, media and captions; its text (summary, note, numbers, methods)
@@ -265,7 +269,7 @@ summary:hover{color:var(--ink)}
 .cmp-in{position:relative}
 .compare img{width:100%;height:auto}
 .compare .top{position:absolute;inset:0;clip-path:inset(0 0 0 var(--k,52%))}
-.cknife{position:absolute;z-index:2;top:0;bottom:0;left:var(--k,52%);width:2px;margin-left:-1px;background:#141518;touch-action:none}
+.cknife{position:absolute;z-index:2;top:0;bottom:0;left:var(--k,52%);width:2px;margin-left:-1px;background:rgba(241,239,233,.9);touch-action:none}
 .cknife::after{content:"";position:absolute;inset:0 -14px}
 .cknife i{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#141518;border:1.5px solid #fff;transition:transform .2s}
 .cknife:hover i,.cknife:focus-visible i{transform:scale(1.12)}
@@ -273,10 +277,11 @@ summary:hover{color:var(--ink)}
 .cknife i::before,.cknife i::after{content:"";position:absolute;top:50%;margin-top:-3.5px;border:3.5px solid transparent}
 .cknife i::before{left:5px;border-right:5px solid #fff;border-left:0}
 .cknife i::after{right:5px;border-left:5px solid #fff;border-right:0}
-.clab{position:absolute;z-index:2;top:2%;font-size:clamp(11px,1.05vw,13.5px);font-weight:500;color:#1c1d20;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:2px;white-space:nowrap;pointer-events:none}
+.clab{position:absolute;z-index:2;top:2%;font-size:clamp(11px,1.05vw,13.5px);font-weight:500;color:#f1efe9;background:rgba(19,20,23,.86);padding:2px 6px;border-radius:2px;white-space:nowrap;pointer-events:none}
+@media (prefers-color-scheme:light){.cknife{background:#141518}.clab{color:#1c1d20;background:rgba(255,255,255,.88)}}
 .clab.l{right:calc(100% - var(--k,52%) + 12px)}
 .clab.r{left:calc(var(--k,52%) + 12px)}
-.cbar{position:relative;margin:16px 0 4px 10.7%;width:44%;min-width:240px;color:#2a2b2f}
+.cbar{position:relative;margin:16px 0 4px 10.7%;width:44%;min-width:240px;color:var(--ink2)}
 .cbar img{width:100%;height:10px;border-radius:1px}
 .cbar .t{position:absolute;top:14px;transform:translateX(-50%);font:400 11px/1 var(--num)}
 .cbar .lbl{margin-top:22px;font-size:12.5px}
@@ -519,7 +524,7 @@ html.modal{overflow:hidden}
           <p class="course-of">Aerodynamics, AEE 342. Runs in your browser.</p>
         </header>
         <figure class="fig">
-          <div class="band light"><img src="img/panel-velocity-field.png" width="1500" height="630" loading="lazy" alt="MATLAB figure of the velocity magnitude around a NACA 4412 airfoil at 0, 10 and 20 degrees angle of attack, coloured from dark blue (still air) to dark red (1.5 times the freestream), with blue streamlines bending over the airfoil."></div>
+          <div class="band light"><picture><source srcset="img/panel-velocity-field.png" media="(prefers-color-scheme: light)"><img src="img/panel-velocity-field-dark.png" width="1500" height="630" loading="lazy" alt="MATLAB figure of the velocity magnitude around a NACA 4412 airfoil at 0, 10 and 20 degrees angle of attack, coloured from dark blue (still air) to dark red (1.5 times the freestream), with blue streamlines bending over the airfoil."></picture></div>
           <figcaption>Figure 5 of the MATLAB script for the NACA 4412: velocity magnitude and streamlines at 0°, 10° and 20°.</figcaption>
         </figure>
         <button class="btn" type="button" data-open-solver>Open the solver</button>
@@ -534,7 +539,7 @@ html.modal{overflow:hidden}
           <p class="course-of">MATLAB design script. Runs in your browser.</p>
         </header>
         <figure class="fig">
-          <div class="band light"><img src="img/nozzle-wall.png" width="1500" height="332" loading="lazy" alt="MATLAB figure of the Mach 5 nozzle the script designs: two blue walls 101.6 mm apart at the inlet and exit, closing to a 4.07 mm throat at x = 0, with a 100 mm straight section after the 320 mm diverging part."></div>
+          <div class="band light"><picture><source srcset="img/nozzle-wall.png" media="(prefers-color-scheme: light)"><img src="img/nozzle-wall-dark.png" width="1500" height="332" loading="lazy" alt="MATLAB figure of the Mach 5 nozzle the script designs: two blue walls 101.6 mm apart at the inlet and exit, closing to a 4.07 mm throat at x = 0, with a 100 mm straight section after the 320 mm diverging part."></picture></div>
           <figcaption>Figure 1 of the MATLAB script for its Mach 5 case: the nozzle wall in millimetres.</figcaption>
         </figure>
         <button class="btn" type="button" data-open-nozzle>Open the designer</button>
@@ -549,7 +554,7 @@ html.modal{overflow:hidden}
           <p class="course-of">Structures, AEE 300. Runs in your browser.</p>
         </header>
         <figure class="fig">
-          <div class="band light"><img src="img/spar-height.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure Height Variation: grey diamonds for the spar height at 11 stations from x = 0 (tip) to 120 in (wall), 4 in out to x = 36 in, then rising to 8 in at the wall, joined by a black curve."></div>
+          <div class="band light"><picture><source srcset="img/spar-height.png" media="(prefers-color-scheme: light)"><img src="img/spar-height-dark.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure Height Variation: grey diamonds for the spar height at 11 stations from x = 0 (tip) to 120 in (wall), 4 in out to x = 36 in, then rising to 8 in at the wall, joined by a black curve."></picture></div>
           <figcaption>Figure 1 of the MATLAB script: the spar height at each station, from the tip (x = 0) to the wall.</figcaption>
         </figure>
         <button class="btn" type="button" data-open-spar>Open the spar</button>
@@ -1030,10 +1035,27 @@ html.modal{overflow:hidden}
     const dots = [...fig.querySelectorAll('.slides-dots button')], caps = [...fig.querySelectorAll('.slide-cap')];
     const still = reduce.matches || saveData || !hasIO;
     let idx = 0, inView = false, loaded = false;
+    // videos made on white have dark versions (data-src-dark, poster in the markup; the light poster in data-poster-light):
+    // the system theme picks the files, and a change of theme swaps them in place, keeping the moment and playing on
+    const darkMq = matchMedia('(prefers-color-scheme: dark)');
+    vids.forEach(v => { if (v.dataset.posterLight && !v.dataset.posterDark) v.dataset.posterDark = v.getAttribute('poster'); });
+    const theme = () => vids.forEach(v => {
+      if (v.dataset.posterLight) v.poster = darkMq.matches ? v.dataset.posterDark : v.dataset.posterLight;
+      if (!loaded) return;
+      const srcs = [...v.querySelectorAll('source[data-src]')].map(s => (darkMq.matches && s.dataset.srcDark) || s.dataset.src);
+      const now = [...v.querySelectorAll('source[data-src]')].map(s => s.getAttribute('src'));
+      if (srcs.join() === now.join()) return;
+      const t = v.currentTime, playing = !v.paused;
+      v.querySelectorAll('source[data-src]').forEach((s, k) => { s.src = srcs[k]; });
+      v.load();
+      v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} if (playing) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, { once: true });
+    });
     const load = () => {
       if (loaded) return; loaded = true;
-      vids.forEach(v => { v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.preload = 'auto'; v.load(); });
+      vids.forEach(v => { v.querySelectorAll('source[data-src]').forEach(s => { s.src = (darkMq.matches && s.dataset.srcDark) || s.dataset.src; }); v.preload = 'auto'; v.load(); });
     };
+    theme();
+    darkMq.addEventListener('change', theme);
     const play = () => { if (still || !inView) return; const p = vids[idx].play(); if (p && p.catch) p.catch(() => {}); };
     const show = (i, user) => {
       const n = slides.length; i = (i + n) % n;
