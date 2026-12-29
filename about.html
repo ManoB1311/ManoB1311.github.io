@@ -223,9 +223,15 @@ a:hover{text-decoration-color:var(--ember)}
 .pair{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(10px,1.6vw,20px);align-items:center;max-width:1064px;margin:0 auto}
 .pair img,.pair video{width:100%;height:auto;border-radius:2px}
 .band>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
-.cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:28px}
-.cbody.solo{margin-top:0}
+.cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:10px}
 .case h3{margin:0;font:300 clamp(32px,3.5vw,48px)/1.02 var(--display);letter-spacing:-.004em;max-width:18em}
+/* pictures first: a case shows its line, title, lab line, media and captions; its text (summary, note, numbers, methods)
+   waits in one <details class="cmore"> under the media, opened by "Show details" or by the title, which the script turns
+   into a button for the same details (without JavaScript the title stays a plain heading) */
+details.cmore{max-width:none;margin-top:18px}
+@media print{details.cmore>summary{display:none}}
+.ctitle{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.14em;transition:text-decoration-color .2s}
+.ctitle:hover{text-decoration-color:var(--ember)}
 .ctx{margin:12px 0 0;font-size:15px;color:var(--grey)}
 .ctx .when{font:400 13px/1 var(--num);color:var(--ink3);margin-left:4px;white-space:nowrap}
 .sum{margin:18px 0 0;max-width:62ch}
@@ -239,8 +245,8 @@ a:hover{text-decoration-color:var(--ember)}
 details{margin-top:18px;max-width:66ch}
 summary{display:inline-flex;align-items:center;gap:10px;cursor:pointer;list-style:none;font-size:15px;color:var(--ink2);padding:4px 0}
 summary::-webkit-details-marker{display:none}
-summary .sw{position:relative;display:inline-block;height:1.4em;min-width:8.6em;overflow:hidden}
-summary .sw span{position:absolute;left:0;top:0;transition:transform .35s,opacity .35s}
+summary .sw{display:inline-grid;height:1.4em;overflow:hidden}
+summary .sw span{grid-area:1/1;transition:transform .35s,opacity .35s}
 summary .sw .b{transform:translateY(100%);opacity:0}
 details[open] summary .sw .a{transform:translateY(-100%);opacity:0}
 details[open] summary .sw .b{transform:none;opacity:1}
@@ -249,9 +255,9 @@ summary .pm::before,summary .pm::after{content:"";position:absolute;left:0;right
 summary .pm::after{transform:rotate(90deg)}
 details[open] summary .pm::after{transform:rotate(0)}
 summary:hover{color:var(--ink)}
-details ul{margin:10px 0 0;padding-left:1.1em;color:var(--ink2);font-size:16px}
-details li+li{margin-top:7px}
-details li::marker{color:var(--ink3)}
+.methods{margin:16px 0 0;max-width:66ch;padding-left:1.1em;color:var(--ink2);font-size:16px}
+.methods li+li{margin-top:7px}
+.methods li::marker{color:var(--ink3)}
 
 /* Skytop comparison */
 .compare{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
@@ -274,27 +280,25 @@ details li::marker{color:var(--ink3)}
 .cbar .t{position:absolute;top:14px;transform:translateX(-50%);font:400 11px/1 var(--num)}
 .cbar .lbl{margin-top:22px;font-size:12.5px}
 
-/* Center of Excellence LES: one stage, three views. Top and Side are videos of the same run kept in step; the 3D model
-   is drawn with WebGL on first use, over a still render that stays when WebGL is missing. The switch shows with JavaScript */
-.views-stage{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:2px}
-.view{position:absolute;inset:0}
-.view[hidden]{display:none}
-.view img,.view video,.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.view canvas{visibility:hidden}
-.view canvas.live{visibility:visible}
-.view.live picture{visibility:hidden}
-.view[data-view="model"]{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
-.view[data-view="model"].drag{cursor:grabbing}
-.view[data-view="model"]:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
-.views-bar{display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin-top:12px}
-.views.ready .views-bar{display:flex}
-.views-pick{display:flex;flex-wrap:wrap;gap:6px}
-.views-bar button{min-height:36px;padding:8px 16px;border:1.5px solid transparent;border-radius:999px;background:none;color:var(--ink2);font:500 15px/1 var(--text);cursor:pointer;transition:border-color .2s,color .2s,background .2s}
-.views-bar button:hover{color:var(--ink);border-color:var(--btn-line)}
-.views-pick button[aria-pressed="true"]{color:var(--ink);border-color:var(--btn-line)}
-.views-pick button[aria-pressed="true"]:hover{border-color:var(--ember);background:var(--btn-hover)}
-.views-play[hidden]{display:none}
-details>.fig{margin-top:22px}
+/* Center of Excellence LES: three panes seen together, the Top video and the 3D model side by side and the Side video below
+   as a wide strip; one column on phones. The 3D model is drawn with WebGL over a still render that stays without WebGL */
+.les-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1vw,12px)}
+.les-pane{position:relative;overflow:hidden;border-radius:2px;aspect-ratio:16/9}
+.les-pane[data-pane="side"]{grid-column:1/-1;aspect-ratio:1920/728}
+.les-pane img,.les-pane video,.les-pane canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.les-pane canvas{visibility:hidden}
+.les-pane canvas.live{visibility:visible}
+.les-pane.live picture{visibility:hidden}
+.les-pane[data-pane="model"]{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.les-pane[data-pane="model"].drag{cursor:grabbing}
+.les-pane[data-pane="model"]:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
+.plab{position:absolute;z-index:2;left:8px;top:8px;font-size:clamp(11px,1.05vw,13.5px);font-weight:500;color:#1c1d20;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:2px;pointer-events:none}
+.les-bar{display:none;justify-content:flex-end;margin-top:10px}
+.les.ready .les-bar{display:flex}
+.les-play{min-height:36px;padding:8px 16px;border:1.5px solid var(--btn-line);border-radius:999px;background:none;color:var(--ink);font:500 15px/1 var(--text);cursor:pointer;transition:border-color .2s,background .2s}
+.les-play:hover{border-color:var(--ember);background:var(--btn-hover)}
+@media (max-width:760px){.les-grid{grid-template-columns:1fr}}
+.methods+.fig{margin-top:22px}
 
 /* earlier research and the university story */
 .more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
@@ -878,7 +882,45 @@ html.modal{overflow:hidden}
     requestAnimationFrame(drawLines);
   }
 
+  // ---------------------------------------------------------------- pictures first: the title opens the text too
+  // Each research case's or tool's title becomes a button for its <details class="cmore">, the source of truth: the button
+  // flips it, and aria-expanded follows the details' own toggle event (summary clicks, find in page, links into it).
+  // A title click that opens text below the screen scrolls just enough to show "Hide details" and the first lines, and the
+  // focus moves to "Hide details" with it (otherwise a keyboard user's focus would sit on the title, scrolled out of view).
+  {
+    document.querySelectorAll('.case, .tool').forEach((art, i) => {
+      const d = art.querySelector(':scope > details.cmore'), h = art.querySelector(':scope > .chead h3');
+      if (!d || !h || h.querySelector('.ctitle')) return;
+      if (!d.id) d.id = (art.id || art.getAttribute('aria-labelledby') || 'case' + i) + '-details';
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ctitle';
+      b.setAttribute('aria-controls', d.id); b.setAttribute('aria-expanded', String(d.open));
+      while (h.firstChild) b.appendChild(h.firstChild);
+      h.appendChild(b);
+      b.addEventListener('click', () => {
+        d.open = !d.open;
+        if (!d.open) return;
+        const sum = d.querySelector('summary'), top = sum.getBoundingClientRect().top;
+        if (top > innerHeight * 0.6) {
+          scrollBy({ top: top - innerHeight * 0.35, behavior: reduce.matches ? 'instant' : 'smooth' });
+          sum.focus({ preventScroll: true });
+        }
+      });
+      d.addEventListener('toggle', () => b.setAttribute('aria-expanded', String(d.open)));
+    });
+  }
+
+  // ---------------------------------------------------------------- printing keeps the text
+  // Printing or "Save as PDF" opens every closed case or tool text for the print and closes it again afterwards
+  // (the "Show details" controls are hidden in print by the stylesheet).
+  {
+    let opened = [];
+    addEventListener('beforeprint', () => { opened = [...document.querySelectorAll('details.cmore:not([open])')]; opened.forEach(d => { d.open = true; }); });
+    addEventListener('afterprint', () => { opened.forEach(d => { d.open = false; }); opened = []; });
+  }
+
   // ---------------------------------------------------------------- key results count up once
+  // A number inside a closed details waits: it counts when its details opens and it is on screen.
   {
     const els = [...document.querySelectorAll('.count')];
     const run = el => {
@@ -886,10 +928,19 @@ html.modal{overflow:hidden}
       const f = t => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(a + (b - a) * e); if (p < 1) requestAnimationFrame(f); };
       requestAnimationFrame(f);
     };
+    const shown = el => { const d = el.closest('details'); return !d || d.open; };
     if (hasIO && !reduce.matches) {
       els.forEach(el => { el.textContent = el.dataset.from; });
-      const io = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting) { run(x.target); io.unobserve(x.target); } }), { threshold: 0.8 });
-      els.forEach(el => io.observe(el));
+      const io = new IntersectionObserver(en => en.forEach(x => { if (x.isIntersecting && shown(x.target)) { run(x.target); io.unobserve(x.target); } }), { threshold: 0.8 });
+      els.forEach(el => {
+        io.observe(el);
+        const d = el.closest('details');   // observe again on opening, for a fresh reading of where it is
+        if (d) d.addEventListener('toggle', () => { if (d.open && el.textContent === el.dataset.from) { io.unobserve(el); io.observe(el); } });
+      });
+      // a print shows the final numbers; one not counted yet goes back to its start afterwards and still counts
+      let waiting = [];
+      addEventListener('beforeprint', () => { waiting = els.filter(el => el.textContent === el.dataset.from); waiting.forEach(el => { io.unobserve(el); el.textContent = el.dataset.to; }); });
+      addEventListener('afterprint', () => { waiting.forEach(el => { el.textContent = el.dataset.from; io.observe(el); }); waiting = []; });
     }
   }
 
