@@ -220,15 +220,16 @@ a:hover{text-decoration-color:var(--ember)}
 .slides-dots b{width:0;background:var(--ember);transition:width .25s linear}
 .slides-dots button.on b{width:var(--p,0%)}
 .slides-dots button:hover i{opacity:.8}
-.pair{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(10px,1.6vw,20px);align-items:center;max-width:1064px;margin:0 auto}
-.pair img,.pair video{width:100%;height:auto;border-radius:2px}
 .band>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
 .cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:10px}
 .case h3{margin:0;font:300 clamp(32px,3.5vw,48px)/1.02 var(--display);letter-spacing:-.004em;max-width:18em}
 /* pictures first: a case shows its line, title, lab line, media and captions; its text (summary, note, numbers, methods)
-   waits in one <details class="cmore"> under the media, opened by "Show details" or by the title, which the script turns
-   into a button for the same details (without JavaScript the title stays a plain heading) */
+   waits in one <details class="cmore"> under the media. The script turns the title into a button for that details and
+   hides its "Show details" summary, so the title alone opens and closes it; without JavaScript the title stays a plain
+   heading and the summary opens the text */
 details.cmore{max-width:none;margin-top:18px}
+details.cmore.by-title{margin-top:0}
+details.cmore.by-title>summary{display:none}
 @media print{details.cmore>summary{display:none}}
 .ctitle{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.14em;transition:text-decoration-color .2s}
 .ctitle:hover{text-decoration-color:var(--ember)}
@@ -292,13 +293,11 @@ summary:hover{color:var(--ink)}
 .les-pane[data-pane="model"]{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .les-pane[data-pane="model"].drag{cursor:grabbing}
 .les-pane[data-pane="model"]:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
-.plab{position:absolute;z-index:2;left:8px;top:8px;font-size:clamp(11px,1.05vw,13.5px);font-weight:500;color:#1c1d20;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:2px;pointer-events:none}
-.les-bar{display:none;justify-content:flex-end;margin-top:10px}
-.les.ready .les-bar{display:flex}
-.les-play{min-height:36px;padding:8px 16px;border:1.5px solid var(--btn-line);border-radius:999px;background:none;color:var(--ink);font:500 15px/1 var(--text);cursor:pointer;transition:border-color .2s,background .2s}
-.les-play:hover{border-color:var(--ember);background:var(--btn-hover)}
-@media (max-width:760px){.les-grid{grid-template-columns:1fr}}
-.methods+.fig{margin-top:22px}
+/* last row: the Upstate picture and the 2D CoE video, each whole, at one height (widths in proportion to their shapes) */
+.les-pair{grid-column:1/-1;display:flex;align-items:flex-start;gap:clamp(8px,1vw,12px)}
+.les-pair>.les-pane{flex:1.5006 1 0;min-width:0;aspect-ratio:1235/823}
+.les-pair>.les-pane[data-pane="vortex"]{flex-grow:1.125;aspect-ratio:720/640}
+@media (max-width:760px){.les-grid{grid-template-columns:1fr}.les-pair{flex-direction:column}.les-pair>.les-pane{flex:none;width:100%}}
 
 /* earlier research and the university story */
 .more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
@@ -882,11 +881,12 @@ html.modal{overflow:hidden}
     requestAnimationFrame(drawLines);
   }
 
-  // ---------------------------------------------------------------- pictures first: the title opens the text too
+  // ---------------------------------------------------------------- pictures first: the title opens and closes the text
   // Each research case's or tool's title becomes a button for its <details class="cmore">, the source of truth: the button
-  // flips it, and aria-expanded follows the details' own toggle event (summary clicks, find in page, links into it).
-  // A title click that opens text below the screen scrolls just enough to show "Hide details" and the first lines, and the
-  // focus moves to "Hide details" with it (otherwise a keyboard user's focus would sit on the title, scrolled out of view).
+  // flips it, and aria-expanded follows the details' own toggle event (find in page, links into it, printing). The details'
+  // "Show details" summary is hidden (class by-title), so the title is the only control.
+  // A title click that opens text below the screen scrolls just enough to show its first lines, and the focus moves to
+  // that text (otherwise a keyboard user's focus would sit on the title, scrolled out of view).
   {
     document.querySelectorAll('.case, .tool').forEach((art, i) => {
       const d = art.querySelector(':scope > details.cmore'), h = art.querySelector(':scope > .chead h3');
@@ -897,13 +897,14 @@ html.modal{overflow:hidden}
       b.setAttribute('aria-controls', d.id); b.setAttribute('aria-expanded', String(d.open));
       while (h.firstChild) b.appendChild(h.firstChild);
       h.appendChild(b);
+      d.classList.add('by-title');
       b.addEventListener('click', () => {
         d.open = !d.open;
         if (!d.open) return;
-        const sum = d.querySelector('summary'), top = sum.getBoundingClientRect().top;
+        const top = d.getBoundingClientRect().top, first = d.querySelector('.sum');
         if (top > innerHeight * 0.6) {
           scrollBy({ top: top - innerHeight * 0.35, behavior: reduce.matches ? 'instant' : 'smooth' });
-          sum.focus({ preventScroll: true });
+          if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
         }
       });
       d.addEventListener('toggle', () => b.setAttribute('aria-expanded', String(d.open)));

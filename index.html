@@ -221,15 +221,16 @@ a:hover{text-decoration-color:var(--ember)}
 .slides-dots b{width:0;background:var(--ember);transition:width .25s linear}
 .slides-dots button.on b{width:var(--p,0%)}
 .slides-dots button:hover i{opacity:.8}
-.pair{display:grid;grid-template-columns:1.7fr 1fr;gap:clamp(10px,1.6vw,20px);align-items:center;max-width:1064px;margin:0 auto}
-.pair img,.pair video{width:100%;height:auto;border-radius:2px}
 .band>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
 .cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:10px}
 .case h3{margin:0;font:300 clamp(32px,3.5vw,48px)/1.02 var(--display);letter-spacing:-.004em;max-width:18em}
 /* pictures first: a case shows its line, title, lab line, media and captions; its text (summary, note, numbers, methods)
-   waits in one <details class="cmore"> under the media, opened by "Show details" or by the title, which the script turns
-   into a button for the same details (without JavaScript the title stays a plain heading) */
+   waits in one <details class="cmore"> under the media. The script turns the title into a button for that details and
+   hides its "Show details" summary, so the title alone opens and closes it; without JavaScript the title stays a plain
+   heading and the summary opens the text */
 details.cmore{max-width:none;margin-top:18px}
+details.cmore.by-title{margin-top:0}
+details.cmore.by-title>summary{display:none}
 @media print{details.cmore>summary{display:none}}
 .ctitle{display:inline;margin:0;padding:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:.14em;transition:text-decoration-color .2s}
 .ctitle:hover{text-decoration-color:var(--ember)}
@@ -293,13 +294,11 @@ summary:hover{color:var(--ink)}
 .les-pane[data-pane="model"]{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .les-pane[data-pane="model"].drag{cursor:grabbing}
 .les-pane[data-pane="model"]:focus-visible{outline:2px solid var(--ember);outline-offset:-2px}
-.plab{position:absolute;z-index:2;left:8px;top:8px;font-size:clamp(11px,1.05vw,13.5px);font-weight:500;color:#1c1d20;background:rgba(255,255,255,.88);padding:2px 6px;border-radius:2px;pointer-events:none}
-.les-bar{display:none;justify-content:flex-end;margin-top:10px}
-.les.ready .les-bar{display:flex}
-.les-play{min-height:36px;padding:8px 16px;border:1.5px solid var(--btn-line);border-radius:999px;background:none;color:var(--ink);font:500 15px/1 var(--text);cursor:pointer;transition:border-color .2s,background .2s}
-.les-play:hover{border-color:var(--ember);background:var(--btn-hover)}
-@media (max-width:760px){.les-grid{grid-template-columns:1fr}}
-.methods+.fig{margin-top:22px}
+/* last row: the Upstate picture and the 2D CoE video, each whole, at one height (widths in proportion to their shapes) */
+.les-pair{grid-column:1/-1;display:flex;align-items:flex-start;gap:clamp(8px,1vw,12px)}
+.les-pair>.les-pane{flex:1.5006 1 0;min-width:0;aspect-ratio:1235/823}
+.les-pair>.les-pane[data-pane="vortex"]{flex-grow:1.125;aspect-ratio:720/640}
+@media (max-width:760px){.les-grid{grid-template-columns:1fr}.les-pair{flex-direction:column}.les-pair>.les-pane{flex:none;width:100%}}
 
 /* earlier research and the university story */
 .more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px)}
@@ -579,22 +578,27 @@ html.modal{overflow:hidden}
             <div class="les-pane" data-pane="top">
               <img src="img/coe-les-top.jpg" width="1600" height="900" loading="lazy" alt="">
               <video muted loop playsinline preload="none" width="1600" height="900" aria-label="Animation of the wind speed on a horizontal slice around the Syracuse Center of Excellence, seen from above: eddies stream off the building and trail to the right."><source data-src="media/coe-les-top.mp4" type="video/mp4"><source data-src="media/coe-les-top.webm" type="video/webm"></video>
-              <span class="plab" aria-hidden="true">Top</span>
             </div>
             <div class="les-pane" data-pane="model" role="slider" tabindex="0" aria-label="3D model of the Syracuse Center of Excellence. Drag, or use the arrow keys, to turn it." aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
               <picture><source srcset="img/coe-building-light.jpg" media="(prefers-color-scheme: light)"><img src="img/coe-building-dark.jpg" width="1600" height="900" loading="lazy" alt=""></picture>
               <canvas aria-hidden="true"></canvas>
-              <span class="plab" aria-hidden="true">3D model, drag to turn</span>
             </div>
             <div class="les-pane" data-pane="side">
               <img src="img/coe-les-side.jpg" width="1920" height="728" loading="lazy" alt="">
               <video muted loop playsinline preload="none" width="1920" height="728" aria-label="Animation of the wind speed on a vertical slice through the Syracuse Center of Excellence: the wind separates at the roof and a turbulent wake trails to the right."><source data-src="media/coe-les-side.mp4" type="video/mp4"><source data-src="media/coe-les-side.webm" type="video/webm"></video>
-              <span class="plab" aria-hidden="true">Side</span>
+            </div>
+            <div class="les-pair">
+              <div class="les-pane" data-pane="upstate">
+                <img src="img/upstate-les-crop.jpg" width="1235" height="823" loading="lazy" alt="Three-dimensional pathlines coloured by velocity flowing around and between the Upstate Medical University buildings, slowing to blue in their wakes.">
+              </div>
+              <div class="les-pane" data-pane="vortex">
+                <img src="img/coe-vortex.jpg" width="720" height="640" loading="lazy" alt="">
+                <video muted loop playsinline preload="none" width="720" height="640" aria-label="Animation of vortices shedding from the Syracuse Center of Excellence in a two-dimensional wind simulation"><source data-src="media/coe-vortex.webm" type="video/webm"><source data-src="media/coe-vortex.mp4" type="video/mp4"></video>
+              </div>
             </div>
           </div>
         </div>
-        <div class="les-bar"><button type="button" class="les-play">Pause</button></div>
-        <figcaption>Large eddy simulation of the wind around the Syracuse Center of Excellence, coloured by wind speed (dark is slow, bright is fast); the wind blows from left to right. Top: a horizontal slice through the flow, seen from above. Side: a vertical slice through the building, along the wind. 3D model: my model of the building, from its architectural drawings.</figcaption>
+        <figcaption>Large eddy simulation of the wind around the Syracuse Center of Excellence, coloured by wind speed (dark is slow, bright is fast), with the wind blowing from left to right: a horizontal slice through the flow seen from above, my 3D model of the building from its architectural drawings, and a vertical slice through the building along the wind. Below, pathlines coloured by velocity around the Upstate Medical University buildings (large eddy simulation; blue is slow), and vortices shedding from the Center of Excellence in an unsteady 2D simulation (velocity magnitude; blue is slow, red is fast).</figcaption>
       </figure>
       <details class="cmore">
         <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
@@ -609,15 +613,6 @@ html.modal{overflow:hidden}
               <li>Computed the wind pressure coefficient on the seven walls of the Syracuse Center of Excellence for eight wind directions and turned it into a window guide for mixed-mode ventilation; south and north winds move the most air, about 64 and 60&nbsp;m³/s per floor at 5&nbsp;m/s.</li>
               <li>Simulated convective heat transfer around the building as groundwork for coupling CFD with building energy simulation.</li>
             </ul>
-            <figure class="fig">
-              <div class="band">
-                <div class="pair">
-                  <img src="img/upstate-les.jpg" width="1600" height="847" loading="lazy" alt="Three-dimensional pathlines coloured by velocity flowing around and between hospital buildings, slowing to blue in the wakes.">
-                  <video muted loop playsinline preload="none" poster="img/coe-vortex.jpg" width="720" height="640" data-inview aria-label="Animation of vortices shedding from a building in a two-dimensional wind simulation"><source data-src="media/coe-vortex.webm" type="video/webm"><source data-src="media/coe-vortex.mp4" type="video/mp4"></video>
-                </div>
-              </div>
-              <figcaption>Pathlines coloured by velocity around the Upstate Medical University buildings (large eddy simulation), and vortices shedding from the Syracuse Center of Excellence in an unsteady 2D simulation (velocity magnitude).</figcaption>
-            </figure>
           </div>
           <div class="nums">
             <div><b>64<small>m³/s</small></b><span>air per floor that a 5&nbsp;m/s south wind moves through the CoE, from the window guide</span></div>
@@ -1074,11 +1069,12 @@ html.modal{overflow:hidden}
     requestAnimationFrame(drawLines);
   }
 
-  // ---------------------------------------------------------------- pictures first: the title opens the text too
+  // ---------------------------------------------------------------- pictures first: the title opens and closes the text
   // Each research case's or tool's title becomes a button for its <details class="cmore">, the source of truth: the button
-  // flips it, and aria-expanded follows the details' own toggle event (summary clicks, find in page, links into it).
-  // A title click that opens text below the screen scrolls just enough to show "Hide details" and the first lines, and the
-  // focus moves to "Hide details" with it (otherwise a keyboard user's focus would sit on the title, scrolled out of view).
+  // flips it, and aria-expanded follows the details' own toggle event (find in page, links into it, printing). The details'
+  // "Show details" summary is hidden (class by-title), so the title is the only control.
+  // A title click that opens text below the screen scrolls just enough to show its first lines, and the focus moves to
+  // that text (otherwise a keyboard user's focus would sit on the title, scrolled out of view).
   {
     document.querySelectorAll('.case, .tool').forEach((art, i) => {
       const d = art.querySelector(':scope > details.cmore'), h = art.querySelector(':scope > .chead h3');
@@ -1089,13 +1085,14 @@ html.modal{overflow:hidden}
       b.setAttribute('aria-controls', d.id); b.setAttribute('aria-expanded', String(d.open));
       while (h.firstChild) b.appendChild(h.firstChild);
       h.appendChild(b);
+      d.classList.add('by-title');
       b.addEventListener('click', () => {
         d.open = !d.open;
         if (!d.open) return;
-        const sum = d.querySelector('summary'), top = sum.getBoundingClientRect().top;
+        const top = d.getBoundingClientRect().top, first = d.querySelector('.sum');
         if (top > innerHeight * 0.6) {
           scrollBy({ top: top - innerHeight * 0.35, behavior: reduce.matches ? 'instant' : 'smooth' });
-          sum.focus({ preventScroll: true });
+          if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
         }
       });
       d.addEventListener('toggle', () => b.setAttribute('aria-expanded', String(d.open)));
@@ -1166,20 +1163,22 @@ html.modal{overflow:hidden}
     }
   }
 
-  // ---------------------------------------------------------------- Center of Excellence LES: the Top and Side videos of the same run play
+  // ---------------------------------------------------------------- Urban wind figure: the CoE LES Top and Side videos of the same run play
   // together and in step beside the 3D model of the building, which is drawn with WebGL when the figure comes near (a still render
-  // stays without WebGL). The videos load near the screen and play only while on it; with reduced motion or data saver they wait for Play
+  // stays without WebGL), and the 2D CoE video plays beside the Upstate picture. No buttons: the videos load near the screen and
+  // play whenever any part of the figure is on it (paused off screen and in a hidden tab); with reduced motion or data saver
+  // they stay as stills
   {
     const fig = document.querySelector('[data-les]');
     if (fig) {
-      const top = fig.querySelector('[data-pane="top"] video'), side = fig.querySelector('[data-pane="side"] video'), vids = [top, side];
-      const playBtn = fig.querySelector('.les-play'), modelPane = fig.querySelector('[data-pane="model"]');
+      const top = fig.querySelector('[data-pane="top"] video'), side = fig.querySelector('[data-pane="side"] video');
+      const vids = [top, side, fig.querySelector('[data-pane="vortex"] video')].filter(Boolean), modelPane = fig.querySelector('[data-pane="model"]');
       const load = v => { if (v.dataset.loaded) return; v.dataset.loaded = '1'; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.load(); };
-      let want = !(reduce.matches || saveData), seen = false, model = null;
+      const want = !(reduce.matches || saveData);
+      let seen = false, model = null;
       const sync = () => {
         const go = seen && want && !document.hidden;
         vids.forEach(v => { if (go) { load(v); const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); });
-        playBtn.textContent = want ? 'Pause' : 'Play';
       };
       // Side follows Top's clock: on each new Top frame, if the two are more than 0.15 s apart (counted around the loop), Side jumps to Top's time
       // (never while Side is still seeking; Side has a keyframe every second, so a seek lands within a few frames). The
@@ -1195,14 +1194,12 @@ html.modal{overflow:hidden}
       const step = n => () => { check(); if (n === chain) top.requestVideoFrameCallback(step(n)); };
       if (rvfc) top.addEventListener('playing', () => { chain++; top.requestVideoFrameCallback(step(chain)); });
       else top.addEventListener('timeupdate', check);
-      playBtn.addEventListener('click', () => { want = !want; sync(); });
       const near = () => { if (want) vids.forEach(load); if (!model) model = coeModel(modelPane); };
       if (hasIO) {
         new IntersectionObserver(en => { if (en[0].isIntersecting) near(); }, { rootMargin: '300px 0px' }).observe(fig);
-        new IntersectionObserver(en => { seen = en[0].isIntersecting; sync(); }, { threshold: 0.35 }).observe(fig);
+        new IntersectionObserver(en => { seen = en[0].isIntersecting; sync(); }, { threshold: 0 }).observe(fig);
       } else { near(); seen = true; }
       document.addEventListener('visibilitychange', sync);
-      fig.classList.add('ready');
       sync();
     }
 
