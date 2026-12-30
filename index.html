@@ -266,15 +266,32 @@ summary:hover{color:var(--ink)}
 .methods li+li{margin-top:7px}
 .methods li::marker{color:var(--ink3)}
 
-/* Skytop: one Mach number field per slot design, in the order they were tried, each under its label, one colour bar below.
-   The fields are drawn twice from the Fluent data (figures/ejector_ladder.py): on white for light mode, on the plate for dark */
+/* Skytop: the closed-slot field on its own, then two knife-edge comparisons, one pair | two pairs and three equal | three growing
+   pairs (the earlier design left of the knife, the later one right of it), one colour bar below. The fields are drawn twice from
+   the Fluent data (figures/ejector_ladder.py): on white for light mode, on the plate for dark */
 .ladder{margin:0;padding:0;list-style:none;display:grid;gap:14px}
 .ladder li{position:relative}
 .lad-h{margin:0 0 6px;font-size:14px;line-height:1.35;color:var(--ink2)}
 .lad-h b{font-weight:500;color:var(--ink)}
 .ladder picture,.ladder img{display:block;width:100%;height:auto}
-/* from 600 px the label sits in the empty top left of its own field (above the narrow test section), so the stack is shorter */
+/* from 600 px the closed field's label sits in its empty top left (above the narrow test section), so the stack is shorter */
 @media (min-width:600px){.ladder{gap:clamp(8px,1vw,12px)}.lad-h{position:absolute;z-index:1;left:0;top:0;margin:0}}
+.compare{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
+.cmp-in{position:relative}
+.compare img{-webkit-user-drag:none}
+.compare .top{position:absolute;inset:0;clip-path:inset(0 0 0 var(--k,52%))}
+.cknife{position:absolute;z-index:2;top:0;bottom:0;left:var(--k,52%);width:2px;margin-left:-1px;background:rgba(241,239,233,.9);touch-action:none}
+.cknife::after{content:"";position:absolute;inset:0 -14px}
+.cknife i{position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;background:#141518;border:1.5px solid #fff;transition:transform .2s}
+.cknife:hover i,.cknife:focus-visible i{transform:scale(1.12)}
+.cknife:focus-visible{outline:none}.cknife:focus-visible i{box-shadow:0 0 0 3px rgba(245,190,124,.8)}
+.cknife i::before,.cknife i::after{content:"";position:absolute;top:50%;margin-top:-3.5px;border:3.5px solid transparent}
+.cknife i::before{left:5px;border-right:5px solid #fff;border-left:0}
+.cknife i::after{right:5px;border-left:5px solid #fff;border-right:0}
+.clab{position:absolute;z-index:2;top:2%;font-size:clamp(11px,1.05vw,13.5px);font-weight:500;color:#f1efe9;background:rgba(19,20,23,.86);padding:2px 6px;border-radius:2px;white-space:nowrap;pointer-events:none}
+@media (prefers-color-scheme:light){.cknife{background:#141518}.clab{color:#1c1d20;background:rgba(255,255,255,.88)}}
+.clab.l{right:calc(100% - var(--k,52%) + 12px)}
+.clab.r{left:calc(var(--k,52%) + 12px)}
 .cbar{position:relative;margin:18px 0 4px;width:44%;min-width:240px;color:var(--ink2)}
 .cbar img{width:100%;height:10px;border-radius:1px}
 .cbar .t{position:absolute;top:14px;transform:translateX(-50%);font:400 11px/1 var(--num)}
@@ -459,6 +476,8 @@ html.modal{overflow:hidden}
   .panel{position:relative;left:auto;bottom:auto;width:auto;margin:22px var(--pad) 0}
   .num{font-size:58px;height:54px;line-height:54px;min-width:92px}
   .skills{grid-template-columns:1fr}
+  /* phones: the comparisons zoom into the diffuser (x from about 560 mm), where the designs differ */
+  .compare .cmp-in{width:140%;margin-left:-40%}
   .cbar{width:100%}
 }
 @media (prefers-color-scheme:light) and (max-width:760px){.hero{padding-bottom:32px}}
@@ -529,10 +548,18 @@ html.modal{overflow:hidden}
         <div class="band light">
           <ol class="ladder">
             <li><p class="lad-h"><b>Slot inlets closed:</b> lost the start at 65&nbsp;kPa</p><picture><source srcset="img/skytop-mach-closed.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-closed-dark.png" width="1600" height="355" loading="lazy" alt="Mach number with the slot inlets closed at 65 kPa back pressure: the Mach 4 core still fills the test section, but the shock has moved upstream to the diffuser entrance, about 626 mm, and the diffuser behind it is subsonic."></picture></li>
-            <li><p class="lad-h"><b>One pair:</b> started at 40&nbsp;kPa but never settled</p><picture><source srcset="img/skytop-mach-one.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-one-dark.png" width="1600" height="355" loading="lazy" alt="Mach number with one slot pair at 40 kPa back pressure: the flow stays supersonic, around Mach 2.5 to 3, through most of the diffuser, and the shock sits near its exit, about 1225 mm."></picture></li>
-            <li><p class="lad-h"><b>Two pairs:</b> held 70&nbsp;kPa</p><picture><source srcset="img/skytop-mach-two.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-two-dark.png" width="1600" height="355" loading="lazy" alt="Mach number with two slot pairs at 70 kPa back pressure: a shock train starts at the first pair, about 670 mm, and the flow turns subsonic at about 757 mm."></picture></li>
-            <li><p class="lad-h"><b>Three pairs:</b> held 75&nbsp;kPa</p><picture><source srcset="img/skytop-mach-three.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-three-dark.png" width="1600" height="355" loading="lazy" alt="Mach number with three equal slot pairs at 75 kPa back pressure: the shock train passes the second pair and the flow turns subsonic at about 838 mm."></picture></li>
-            <li><p class="lad-h"><b>Three growing pairs:</b> held 85&nbsp;kPa</p><picture><source srcset="img/skytop-mach-growing.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-growing-dark.png" width="1600" height="355" loading="lazy" alt="Mach number with three growing slot pairs at 85 kPa back pressure: the shock train runs past all three pairs and the flow turns subsonic at about 1013 mm."></picture></li>
+            <li><div class="compare" data-k="60" style="--k:60%"><div class="cmp-in">
+              <picture><source srcset="img/skytop-mach-one.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-one-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with one slot pair at 40 kPa back pressure: the flow stays supersonic, around Mach 2.5 to 3, through most of the diffuser, and the shock sits near its exit, about 1225 mm."></picture>
+              <picture><source srcset="img/skytop-mach-two.png" media="(prefers-color-scheme: light)"><img class="top" src="img/skytop-mach-two-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with two slot pairs at 70 kPa back pressure: a shock train starts at the first pair, about 670 mm, and the flow turns subsonic at about 757 mm."></picture>
+              <span class="clab l">One pair, 40&nbsp;kPa</span><span class="clab r">Two pairs, 70&nbsp;kPa</span>
+              <div class="cknife" role="slider" tabindex="0" aria-label="Compare one pair (left) with two pairs (right)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><i></i></div>
+            </div></div></li>
+            <li><div class="compare" data-k="64" style="--k:64%"><div class="cmp-in">
+              <picture><source srcset="img/skytop-mach-three.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-three-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with three equal slot pairs at 75 kPa back pressure: the shock train passes the second pair and the flow turns subsonic at about 838 mm."></picture>
+              <picture><source srcset="img/skytop-mach-growing.png" media="(prefers-color-scheme: light)"><img class="top" src="img/skytop-mach-growing-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with three growing slot pairs at 85 kPa back pressure: the shock train runs past all three pairs and the flow turns subsonic at about 1013 mm."></picture>
+              <span class="clab l">Three equal pairs, 75&nbsp;kPa</span><span class="clab r">Three growing pairs, 85&nbsp;kPa</span>
+              <div class="cknife" role="slider" tabindex="0" aria-label="Compare three equal pairs (left) with three growing pairs (right)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64"><i></i></div>
+            </div></div></li>
           </ol>
           <div class="cbar" aria-hidden="true">
             <img src="img/skytop-mach-colorbar.png" alt="" width="1000" height="24">
@@ -540,7 +567,7 @@ html.modal{overflow:hidden}
             <div class="lbl">Mach number</div>
           </div>
         </div>
-        <figcaption>Mach number in the test section and diffuser for each slot design I tried, in order, at the highest back pressure it held (the closed slots at the only level they were run), from my 2D Fluent simulations at the tunnel&rsquo;s 1.10&nbsp;MPa supply. The slots inject from about half the tunnel&rsquo;s own airflow with one pair to 2.3 times it with the growing pairs.</figcaption>
+        <figcaption>Mach number in the test section and diffuser at the highest back pressure each slot design held, from my 2D Fluent simulations at the tunnel&rsquo;s 1.10&nbsp;MPa supply. Drag the knife edges to compare one pair (started at 40&nbsp;kPa but never settled) with two pairs (held 70&nbsp;kPa), and three equal pairs (held 75&nbsp;kPa) with three growing pairs (held 85&nbsp;kPa). The slots inject from about half the tunnel&rsquo;s own airflow with one pair to 2.3 times it with the growing pairs.</figcaption>
       </figure>
       <details class="cmore">
         <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
@@ -1026,6 +1053,26 @@ html.modal{overflow:hidden}
       } else startLevels();
     });
   }
+
+  // ---------------------------------------------------------------- Skytop: a knife edge between two fields in each comparison
+  // (one pair | two pairs, three equal | three growing pairs): drag anywhere on the figure, or focus the knife and use the arrow keys
+  document.querySelectorAll('.compare').forEach(cmp => {
+    const inner = cmp.querySelector('.cmp-in'), ck = cmp.querySelector('.cknife');
+    if (!inner || !ck) return;
+    let k = +cmp.dataset.k || 52, dragging = false;
+    const set = v => { k = Math.max(0, Math.min(100, v)); cmp.style.setProperty('--k', k + '%'); ck.setAttribute('aria-valuenow', Math.round(k)); };
+    const at = e => { const r = inner.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+    cmp.addEventListener('pointerdown', e => { dragging = true; cmp.setPointerCapture(e.pointerId); at(e); });
+    cmp.addEventListener('pointermove', e => { if (dragging) at(e); });
+    cmp.addEventListener('pointerup', () => { dragging = false; });
+    cmp.addEventListener('pointercancel', () => { dragging = false; });
+    cmp.addEventListener('dragstart', e => e.preventDefault());       // a native image drag would cancel the pointer and stop the knife
+    ck.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') { set(k - 2); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { set(k + 2); e.preventDefault(); }
+    });
+    set(k);
+  });
 
   // ---------------------------------------------------------------- research cases and projects: the line that starts
   // each one draws in once, as it scrolls into view (without JavaScript or with reduced motion it is simply there).
