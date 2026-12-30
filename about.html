@@ -265,16 +265,12 @@ summary:hover{color:var(--ink)}
 .methods li+li{margin-top:7px}
 .methods li::marker{color:var(--ink3)}
 
-/* Skytop: the closed-slot field on its own, then two knife-edge comparisons, one pair | two pairs and three equal | three growing
-   pairs (the earlier design left of the knife, the later one right of it), one colour bar below. The fields are drawn twice from
-   the Fluent data (figures/ejector_ladder.py): on white for light mode, on the plate for dark */
+/* Skytop: two knife-edge comparisons, the slot inlets closed | two pairs (both at 65 kPa) and three equal | three growing pairs
+   (the earlier design left of the knife, the later one right of it), one colour bar below. The fields are drawn twice from the
+   Fluent data (figures/ejector_ladder.py): on white for light mode, on the plate for dark */
 .ladder{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.ladder li{position:relative}
-.lad-h{margin:0 0 6px;font-size:14px;line-height:1.35;color:var(--ink2)}
-.lad-h b{font-weight:500;color:var(--ink)}
+@media (min-width:600px){.ladder{gap:clamp(8px,1vw,12px)}}
 .ladder picture,.ladder img{display:block;width:100%;height:auto}
-/* from 600 px the closed field's label sits in its empty top left (above the narrow test section), so the stack is shorter */
-@media (min-width:600px){.ladder{gap:clamp(8px,1vw,12px)}.lad-h{position:absolute;z-index:1;left:0;top:0;margin:0}}
 .compare{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
 .cmp-in{position:relative}
 .compare img{-webkit-user-drag:none}
@@ -864,7 +860,8 @@ html.modal{overflow:hidden}
   document.querySelectorAll('.compare').forEach(cmp => {
     const inner = cmp.querySelector('.cmp-in'), ck = cmp.querySelector('.cknife');
     if (!inner || !ck) return;
-    let k = +cmp.dataset.k || 52, dragging = false;
+    // on phones (where the comparisons zoom into the diffuser) a knife can start elsewhere, so both chips fit beside it
+    let k = +((matchMedia('(max-width:760px)').matches && cmp.dataset.kPhone) || cmp.dataset.k) || 52, dragging = false;
     const set = v => { k = Math.max(0, Math.min(100, v)); cmp.style.setProperty('--k', k + '%'); ck.setAttribute('aria-valuenow', Math.round(k)); };
     const at = e => { const r = inner.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
     cmp.addEventListener('pointerdown', e => { dragging = true; cmp.setPointerCapture(e.pointerId); at(e); });

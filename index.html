@@ -266,16 +266,12 @@ summary:hover{color:var(--ink)}
 .methods li+li{margin-top:7px}
 .methods li::marker{color:var(--ink3)}
 
-/* Skytop: the closed-slot field on its own, then two knife-edge comparisons, one pair | two pairs and three equal | three growing
-   pairs (the earlier design left of the knife, the later one right of it), one colour bar below. The fields are drawn twice from
-   the Fluent data (figures/ejector_ladder.py): on white for light mode, on the plate for dark */
+/* Skytop: two knife-edge comparisons, the slot inlets closed | two pairs (both at 65 kPa) and three equal | three growing pairs
+   (the earlier design left of the knife, the later one right of it), one colour bar below. The fields are drawn twice from the
+   Fluent data (figures/ejector_ladder.py): on white for light mode, on the plate for dark */
 .ladder{margin:0;padding:0;list-style:none;display:grid;gap:14px}
-.ladder li{position:relative}
-.lad-h{margin:0 0 6px;font-size:14px;line-height:1.35;color:var(--ink2)}
-.lad-h b{font-weight:500;color:var(--ink)}
+@media (min-width:600px){.ladder{gap:clamp(8px,1vw,12px)}}
 .ladder picture,.ladder img{display:block;width:100%;height:auto}
-/* from 600 px the closed field's label sits in its empty top left (above the narrow test section), so the stack is shorter */
-@media (min-width:600px){.ladder{gap:clamp(8px,1vw,12px)}.lad-h{position:absolute;z-index:1;left:0;top:0;margin:0}}
 .compare{position:relative;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize}
 .cmp-in{position:relative}
 .compare img{-webkit-user-drag:none}
@@ -547,12 +543,11 @@ html.modal{overflow:hidden}
       <figure class="fig">
         <div class="band light">
           <ol class="ladder">
-            <li><p class="lad-h"><b>Slot inlets closed:</b> lost the start at 65&nbsp;kPa</p><picture><source srcset="img/skytop-mach-closed.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-closed-dark.png" width="1600" height="355" loading="lazy" alt="Mach number with the slot inlets closed at 65 kPa back pressure: the Mach 4 core still fills the test section, but the shock has moved upstream to the diffuser entrance, about 626 mm, and the diffuser behind it is subsonic."></picture></li>
-            <li><div class="compare" data-k="60" style="--k:60%"><div class="cmp-in">
-              <picture><source srcset="img/skytop-mach-one.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-one-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with one slot pair at 40 kPa back pressure: the flow stays supersonic, around Mach 2.5 to 3, through most of the diffuser, and the shock sits near its exit, about 1225 mm."></picture>
-              <picture><source srcset="img/skytop-mach-two.png" media="(prefers-color-scheme: light)"><img class="top" src="img/skytop-mach-two-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with two slot pairs at 70 kPa back pressure: a shock train starts at the first pair, about 670 mm, and the flow turns subsonic at about 757 mm."></picture>
-              <span class="clab l">One pair, 40&nbsp;kPa</span><span class="clab r">Two pairs, 70&nbsp;kPa</span>
-              <div class="cknife" role="slider" tabindex="0" aria-label="Compare one pair (left) with two pairs (right)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="60"><i></i></div>
+            <li><div class="compare" data-k="52" data-k-phone="56" style="--k:52%"><div class="cmp-in">
+              <picture><source srcset="img/skytop-mach-closed.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-closed-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with the slot inlets closed at 65 kPa back pressure: the Mach 4 core still fills the test section, but the shock has moved upstream to the diffuser entrance, about 626 mm, and the diffuser behind it is subsonic."></picture>
+              <picture><source srcset="img/skytop-mach-two65.png" media="(prefers-color-scheme: light)"><img class="top" src="img/skytop-mach-two65-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with two slot pairs at 65 kPa back pressure: a shock train starts at the first pair, about 670 mm, and the flow turns subsonic at about 880 mm, just before the second pair."></picture>
+              <span class="clab l">Slots closed, 65&nbsp;kPa</span><span class="clab r">Two pairs, 65&nbsp;kPa</span>
+              <div class="cknife" role="slider" tabindex="0" aria-label="Compare the slot inlets closed (left) with two pairs (right), both at 65 kPa" aria-valuemin="0" aria-valuemax="100" aria-valuenow="52"><i></i></div>
             </div></div></li>
             <li><div class="compare" data-k="64" style="--k:64%"><div class="cmp-in">
               <picture><source srcset="img/skytop-mach-three.png" media="(prefers-color-scheme: light)"><img src="img/skytop-mach-three-dark.png" width="1600" height="355" loading="lazy" draggable="false" alt="Mach number with three equal slot pairs at 75 kPa back pressure: the shock train passes the second pair and the flow turns subsonic at about 838 mm."></picture>
@@ -567,7 +562,7 @@ html.modal{overflow:hidden}
             <div class="lbl">Mach number</div>
           </div>
         </div>
-        <figcaption>Mach number in the test section and diffuser at the highest back pressure each slot design held, from my 2D Fluent simulations at the tunnel&rsquo;s 1.10&nbsp;MPa supply. Drag the knife edges to compare one pair (started at 40&nbsp;kPa but never settled) with two pairs (held 70&nbsp;kPa), and three equal pairs (held 75&nbsp;kPa) with three growing pairs (held 85&nbsp;kPa). The slots inject from about half the tunnel&rsquo;s own airflow with one pair to 2.3 times it with the growing pairs.</figcaption>
+        <figcaption>Mach number in the test section and diffuser, from my 2D Fluent simulations at the tunnel&rsquo;s 1.10&nbsp;MPa supply. Drag the knife edges to compare: at 65&nbsp;kPa back pressure, the slot inlets closed (the shock runs upstream and the tunnel loses the start) against two slot pairs (held, the front at about 880&nbsp;mm); then three equal pairs (held 75&nbsp;kPa) against three growing pairs (held 85&nbsp;kPa). The slots inject from about the tunnel&rsquo;s own airflow with two pairs to 2.3 times it with the growing pairs.</figcaption>
       </figure>
       <details class="cmore">
         <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
@@ -578,7 +573,7 @@ html.modal{overflow:hidden}
             <ul class="methods">
               <li>Sized the slots with compressible-flow relations and balanced the air the ejectors use against the air left for the tunnel, since both draw from the same supply. In the final design the slots grow downstream: each is half as tall as the half-throat plus the slots before it, giving 1.016, 1.524 and 2.286&nbsp;mm.</li>
               <li>Simulated tunnel starting in ANSYS Fluent, raising the back pressure in small steps from each converged solution. A level counts as held when the minimum centerline Mach number stays above 1 for the whole step and the mass flows balance within 1%.</li>
-              <li>One pair kept the tunnel started at 40&nbsp;kPa, but that run never settled; two pairs held 70&nbsp;kPa, three equal pairs 75&nbsp;kPa and three growing pairs 85&nbsp;kPa. With the slot inlets closed, it lost the start at 65&nbsp;kPa.</li>
+              <li>Two pairs held 70&nbsp;kPa, three equal pairs 75&nbsp;kPa and three growing pairs 85&nbsp;kPa. With the slot inlets closed, the tunnel lost the start at 65&nbsp;kPa.</li>
               <li>Cross-checking the Fluent results in SU2 on independent Pointwise meshes, and designing a reduced-scale prototype to 3D print and test in the lab's miniature wind tunnel before the full-scale facility is modified.</li>
               <li>Earlier, modeled the tunnel's Mach 2.5 nozzle (simulated mass flow within 0.7% of isentropic choked flow) and compared its predicted start with the facility's <a href="https://doi.org/10.2514/6.2026-2719" target="_blank" rel="noopener">published commissioning data</a>; also aligned the laser and mirror optics for PIV and spectroscopy experiments.</li>
             </ul>
@@ -1059,7 +1054,8 @@ html.modal{overflow:hidden}
   document.querySelectorAll('.compare').forEach(cmp => {
     const inner = cmp.querySelector('.cmp-in'), ck = cmp.querySelector('.cknife');
     if (!inner || !ck) return;
-    let k = +cmp.dataset.k || 52, dragging = false;
+    // on phones (where the comparisons zoom into the diffuser) a knife can start elsewhere, so both chips fit beside it
+    let k = +((matchMedia('(max-width:760px)').matches && cmp.dataset.kPhone) || cmp.dataset.k) || 52, dragging = false;
     const set = v => { k = Math.max(0, Math.min(100, v)); cmp.style.setProperty('--k', k + '%'); ck.setAttribute('aria-valuenow', Math.round(k)); };
     const at = e => { const r = inner.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
     cmp.addEventListener('pointerdown', e => { dragging = true; cmp.setPointerCapture(e.pointerId); at(e); });
