@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering projects by Emanuel Boutros</title>
-<meta name="description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: a vortex panel airfoil solver, a supersonic nozzle designer and a wing spar design that run in the browser, plus PIV of a Mach 1.6 jet and a competition robot.">
+<meta name="description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: six MATLAB tools that run in the browser (panel solver, nozzle designer, wing spar, wind tunnel starting, shock-expansion, turbofan cycle), plus PIV of a Mach 1.6 jet and a competition robot.">
 <meta name="author" content="Emanuel Boutros">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#070708">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Engineering projects by Emanuel Boutros">
-<meta property="og:description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: a vortex panel airfoil solver, a supersonic nozzle designer and a wing spar design that run in the browser, plus PIV of a Mach 1.6 jet and a competition robot.">
+<meta property="og:description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: six MATLAB tools that run in the browser (panel solver, nozzle designer, wing spar, wind tunnel starting, shock-expansion, turbofan cycle), plus PIV of a Mach 1.6 jet and a competition robot.">
 <meta property="og:url" content="https://emanuelboutros.com/projects">
 <meta property="og:image" content="https://emanuelboutros.com/img/og-nozzle.jpg">
 <meta property="og:image:width" content="1200">
@@ -515,7 +515,7 @@ html.modal{overflow:hidden}
     <div class="launch-shade"></div>
     <div class="wrap">
       <p class="launch-title">Engineering projects</p>
-      <p class="launch-sub">Three interactive tools, PIV of a Mach 1.6 jet, and a competition robot.</p>
+      <p class="launch-sub">Six interactive tools, PIV of a Mach 1.6 jet, and a competition robot.</p>
     </div>
   </div>
 </div>
@@ -570,6 +570,51 @@ html.modal{overflow:hidden}
           <p class="sum">A MATLAB script that sizes a minimum-weight 2024-T3 aluminum channel spar at 11 stations along a 120 in cantilever under six load cases: local buckling (Bruhn&rsquo;s k<sub>w</sub>) and crippling at a factor of safety of 1.5, fatigue by Miner&rsquo;s rule, the weight and the tip deflection. In your browser it runs with your own material, load and fatigue values, and adds the first three bending modes, checked with Rayleigh&rsquo;s method.</p>
         </details>
       </article>
+      <article class="tool" aria-labelledby="p4">
+        <header class="chead">
+          <h3 id="p4">Supersonic wind tunnel starting</h3>
+          <p class="course-of">Compressible flow. Runs in your browser.</p>
+        </header>
+        <figure class="fig">
+          <div class="band light"><picture><source srcset="img/tunnel-pressure.png" media="(prefers-color-scheme: light)"><img src="img/tunnel-pressure-dark.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure Static Pressure along the Tunnel: p over P0 against x from 0 to 580 mm for five supply-to-back pressure ratios. Every curve falls from 1 through the nozzle; at 1.015 the flow stays subsonic, and the others jump up at a normal shock: in the nozzle at 1.521, at the start of the test section at 2.139, at the second throat at 1.801 (the started tunnel), and in the diffuser at about 450 mm at the given 2.497."></picture></div>
+          <figcaption>Figure 3 of the MATLAB script for the Mach 2.5 tunnel: the static pressure along the tunnel for five back pressures; each jump is a normal shock.</figcaption>
+        </figure>
+        <button class="btn" type="button" data-open-tunnel>Open the tunnel</button>
+        <details class="cmore">
+          <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
+          <p class="sum">A MATLAB script that follows a blowdown wind tunnel as its supply pressure rises: quasi-one-dimensional flow with normal shocks through the nozzle, test section and diffuser. It finds where the shock stands, whether the second throat is big enough to swallow it, and the pressure ratios that start the tunnel and keep it running, which differ. The Mach 5 case uses the 1.10 MPa supply of the tunnel in my research: even with an ideal diffuser it cannot start against atmospheric back pressure.</p>
+        </details>
+      </article>
+      <article class="tool" aria-labelledby="p5">
+        <header class="chead">
+          <h3 id="p5">Shock-expansion theory on a diamond airfoil</h3>
+          <p class="course-of">Compressible flow. Runs in your browser.</p>
+        </header>
+        <figure class="fig">
+          <div class="band light"><picture><source srcset="img/shock-waves.png" media="(prefers-color-scheme: light)"><img src="img/shock-waves-dark.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure Waves at alpha = 5 degrees: a thin grey diamond airfoil tilted nose up in a Mach 2 stream, with a red oblique shock below the nose, blue expansion fans above the nose and at both shoulders, and the Mach number on each face: 2.08 and 2.30 on top, 1.72 and 1.92 below."></picture></div>
+          <figcaption>Figure 2 of the MATLAB script: the shocks and expansion fans on a diamond airfoil at Mach 2 and 5&deg; angle of attack.</figcaption>
+        </figure>
+        <button class="btn" type="button" data-open-shock>Open the airfoil</button>
+        <details class="cmore">
+          <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
+          <p class="sum">A MATLAB script that solves the flow over a diamond airfoil at any supersonic Mach number, thickness and angle of attack: an oblique shock or a Prandtl&ndash;Meyer expansion on each face, the pressure on each face, and the lift and drag, compared with Ackeret&rsquo;s linear theory over a sweep of angles. It stops with an error when a shock would detach from the nose.</p>
+        </details>
+      </article>
+      <article class="tool" aria-labelledby="p6">
+        <header class="chead">
+          <h3 id="p6">Turbofan cycle analysis</h3>
+          <p class="course-of">Propulsion. Runs in your browser.</p>
+        </header>
+        <figure class="fig">
+          <div class="band light"><picture><source srcset="img/turbofan-ts.png" media="(prefers-color-scheme: light)"><img src="img/turbofan-ts-dark.png" width="1500" height="1125" loading="lazy" alt="MATLAB figure T-s Diagram: temperature from 200 to 1600 K against entropy from 0 to 1000 J/(kg K). The blue core line rises through the compressor to station 3 at about 790 K, across the burner to station 4 at 1450 K, down through the turbine to station 5 and out of the nozzle to 9; the short orange bypass line rises through the fan to station 13 and expands to 19."></picture></div>
+          <figcaption>Figure 1 of the MATLAB script for a LEAP-1B-like engine at cruise: the T&ndash;s diagram of the core and bypass streams.</figcaption>
+        </figure>
+        <button class="btn" type="button" data-open-turbofan>Open the cycle</button>
+        <details class="cmore">
+          <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
+          <p class="sum">A MATLAB script for the design-point cycle of a turbofan with separate exhausts, after Mattingly: temperatures and pressures through the engine, fuel/air ratio, specific thrust, TSFC and efficiencies, and how they change with the bypass ratio. The default is a LEAP-1B-like engine at cruise, with the bypass ratio (8.6) and overall pressure ratio (41) that MTU publishes and typical values for the rest; it gives a TSFC of 0.56 lb/(lbf&nbsp;h), close to the 0.53 usually quoted.</p>
+        </details>
+      </article>
     </div>
 
     <ul class="course">
@@ -622,6 +667,30 @@ html.modal{overflow:hidden}
     <button class="xbtn" type="button" data-close-spar aria-label="Close wing spar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="dbody"><div id="sparEmbed"></div></div>
+</dialog>
+
+<dialog class="tool-dialog" id="tunnelDialog" aria-labelledby="tunnelTitle">
+  <div class="dhead">
+    <div><h3 id="tunnelTitle">Supersonic wind tunnel starting</h3><p>The MATLAB script, run in your browser: change the tunnel, the supply or the back pressure and run it again. The Cases buttons load the Mach 2.5 tunnel and the Mach 5 case.</p></div>
+    <button class="xbtn" type="button" data-close-tunnel aria-label="Close wind tunnel starting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dbody"><div id="tunnelEmbed"></div></div>
+</dialog>
+
+<dialog class="tool-dialog" id="shockDialog" aria-labelledby="shockTitle">
+  <div class="dhead">
+    <div><h3 id="shockTitle">Shock-expansion theory on a diamond airfoil</h3><p>The MATLAB script, run in your browser: change the Mach number, the thickness or the angle of attack and run it again.</p></div>
+    <button class="xbtn" type="button" data-close-shock aria-label="Close diamond airfoil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dbody"><div id="shockEmbed"></div></div>
+</dialog>
+
+<dialog class="tool-dialog" id="turbofanDialog" aria-labelledby="turbofanTitle">
+  <div class="dhead">
+    <div><h3 id="turbofanTitle">Turbofan cycle analysis</h3><p>The MATLAB script, run in your browser: change the flight condition, the engine or its component efficiencies and run it again.</p></div>
+    <button class="xbtn" type="button" data-close-turbofan aria-label="Close turbofan cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="dbody"><div id="turbofanEmbed"></div></div>
 </dialog>
 
 <script>
@@ -1184,6 +1253,9 @@ html.modal{overflow:hidden}
     tool('solverDialog', 'solverEmbed', 'data-open-solver', 'data-close-solver', 'Interactive vortex panel solver', 'getSolverHTML', 'solver');
     tool('nozzleDialog', 'nozzleEmbed', 'data-open-nozzle', 'data-close-nozzle', 'Interactive supersonic nozzle designer', 'getNozzleHTML', 'nozzle');
     tool('sparDialog', 'sparEmbed', 'data-open-spar', 'data-close-spar', 'Interactive wing spar design', 'getSparHTML', 'spar');
+    tool('tunnelDialog', 'tunnelEmbed', 'data-open-tunnel', 'data-close-tunnel', 'Interactive supersonic wind tunnel starting', 'getTunnelHTML', 'tunnel');
+    tool('shockDialog', 'shockEmbed', 'data-open-shock', 'data-close-shock', 'Interactive shock-expansion theory on a diamond airfoil', 'getShockHTML', 'shock');
+    tool('turbofanDialog', 'turbofanEmbed', 'data-open-turbofan', 'data-close-turbofan', 'Interactive turbofan cycle analysis', 'getTurbofanHTML', 'turbofan');
   }
 }
 </script>
