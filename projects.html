@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Engineering projects by Emanuel Boutros</title>
-<meta name="description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: six MATLAB tools that run in the browser (panel solver, nozzle designer, wing spar, wind tunnel starting, shock-expansion, turbofan cycle), plus PIV of a Mach 1.6 jet and a competition robot.">
+<meta name="description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: six MATLAB tools that run in the browser (panel solver, nozzle designer, wing spar, wind tunnel starting, shock-expansion, turbofan cycle), plus an analysis of a simulated Mach 1.6 dual-stream jet and a competition robot.">
 <meta name="author" content="Emanuel Boutros">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#070708">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Engineering projects by Emanuel Boutros">
-<meta property="og:description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: six MATLAB tools that run in the browser (panel solver, nozzle designer, wing spar, wind tunnel starting, shock-expansion, turbofan cycle), plus PIV of a Mach 1.6 jet and a competition robot.">
+<meta property="og:description" content="Engineering projects by Emanuel Boutros, an aerospace engineering senior at Syracuse University: six MATLAB tools that run in the browser (panel solver, nozzle designer, wing spar, wind tunnel starting, shock-expansion, turbofan cycle), plus an analysis of a simulated Mach 1.6 dual-stream jet and a competition robot.">
 <meta property="og:url" content="https://emanuelboutros.com/projects">
 <meta property="og:image" content="https://emanuelboutros.com/img/og-nozzle.jpg">
 <meta property="og:image:width" content="1200">
@@ -226,6 +226,8 @@ a:hover{text-decoration-color:var(--ember)}
 .slides-dots button:hover i{opacity:.8}
 .band>picture{display:block}
 .band>img,.band>picture>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
+.band.flowfig>picture>img,.band.flowfig>video{display:block;width:100%;max-height:none}
+.band.flowfig>video{margin-top:clamp(6px,1vw,12px)}
 .cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:10px}
 .case h3{margin:0;font:300 clamp(32px,3.5vw,48px)/1.02 var(--display);letter-spacing:-.004em;max-width:18em}
 /* pictures first: a case shows its line, title, lab line, media and captions; its text (summary, note, numbers, methods)
@@ -515,7 +517,7 @@ html.modal{overflow:hidden}
     <div class="launch-shade"></div>
     <div class="wrap">
       <p class="launch-title">Engineering projects</p>
-      <p class="launch-sub">Six interactive tools, PIV of a Mach 1.6 jet, and a competition robot.</p>
+      <p class="launch-sub">Six interactive tools, a Mach 1.6 dual-stream jet, and a competition robot.</p>
     </div>
   </div>
 </div>
@@ -615,10 +617,42 @@ html.modal{overflow:hidden}
           <p class="sum">A MATLAB script for the design-point cycle of a turbofan with separate exhausts, after Mattingly: temperatures and pressures through the engine, fuel/air ratio, specific thrust, TSFC and efficiencies, and how they change with the bypass ratio. The default is a LEAP-1B-like engine at cruise, with the bypass ratio (8.6) and overall pressure ratio (41) that MTU publishes and typical values for the rest; it gives a TSFC of 0.56 lb/(lbf&nbsp;h), close to the 0.53 usually quoted.</p>
         </details>
       </article>
+      <article class="tool" aria-labelledby="p7">
+        <header class="chead">
+          <h3 id="p7">Mach 1.6 dual-stream nozzle: flow-field analysis</h3>
+          <p class="course-of">Compressible flow, group project. MATLAB analysis of simulation data.</p>
+        </header>
+        <figure class="fig">
+          <div class="band light flowfig">
+            <picture><source srcset="img/nozzle-mean.jpg" media="(prefers-color-scheme: light)"><img src="img/nozzle-mean-dark.jpg" width="2185" height="480" loading="lazy" alt="MATLAB figure Mean Streamwise Velocity U_X/a_inf (100 snapshots) in the hot colormap, x from 3.9 to 6 and y from 0.8 to 1.3. The Mach 1.6 core, orange to yellow, flows left to right between the white upper wall and the white splitter plate, past the upper lip at x = 4.63, over the slower bypass stream, red, that runs along the white aft deck. A pale expansion fan spreads from the end of the splitter plate at x = 3.99, and a slightly darker line, the oblique shock, crosses the core from the upper wall near x = 4.4 to the lower shear layer near x = 4.7."></picture>
+            <video data-inview muted loop playsinline preload="none" poster="img/nozzle-snap-dark.jpg" data-poster-light="img/nozzle-snap.jpg" width="1600" height="350" aria-label="Animation of the 100 snapshots of U_X/a_inf in the same figure, as the script plays them: vortices shed from the end of the splitter plate roll along the lower shear layer, large eddies grow in the upper one, and Mach waves flicker across the core."><source data-src="media/nozzle-snapshots.mp4" data-src-dark="media/nozzle-snapshots-dark.mp4" type="video/mp4"><source data-src="media/nozzle-snapshots.webm" data-src-dark="media/nozzle-snapshots-dark.webm" type="video/webm"></video>
+          </div>
+          <figcaption>Figures 1 and 4 of my MATLAB script: the mean streamwise velocity of the 100 simulation snapshots, then the snapshots themselves at 10 per second, in the hot colormap of our group's scripts (dark is slow, bright is fast; the nozzle walls are white).</figcaption>
+        </figure>
+        <details class="cmore">
+          <summary><span class="sw"><span class="a">Show details</span><span class="b">Hide details</span></span><i class="pm" aria-hidden="true"></i></summary>
+          <div class="cbody">
+            <div>
+              <p class="sum">Our compressible flow group was given 100 snapshots of a simulated dual-stream jet: a Mach 1.6 core at a nozzle pressure ratio of 4.25 over a sonic bypass stream at 1.89 that runs along an aft deck. I wrote the analysis in MATLAB. It averages the snapshots, checks both streams against isentropic flow, and measures the expansion fan at the end of the splitter plate and the oblique shock across the core, each against theory.</p>
+              <ul class="methods">
+                <li>Averaged the 100 snapshots of 286,314 points each and put them on a 1200&nbsp;&times;&nbsp;284 grid with scatteredInterpolant; the Mach number comes from the mean velocity and temperature.</li>
+                <li>Checked the scaling of the data with the stagnation pressure: 4.23 and 1.89 times ambient in the two streams, their pressure ratios, while the stagnation temperature stays at ambient.</li>
+                <li>The core reaches Mach 1.59 at the lip, against 1.60 for isentropic flow at its pressure ratio. That ratio is the design value of a Mach 1.6 nozzle, so the jet leaves close to ambient pressure: after the lip the pressure along the core stays between 0.93 and 1.10 times ambient, and the shock cells are weak.</li>
+                <li>Prandtl&ndash;Meyer expansion: the core leaves the splitter plate at Mach 1.23 and 1.70 times ambient pressure and expands to the bypass pressure, 1.04, reaching Mach 1.58 and turning 10.0&deg; toward the bypass stream; the mean flow turns 10.3&deg; there. The last Mach line of the fan reaches the core line at x&nbsp;=&nbsp;4.25, and the simulated core Mach number peaks at x&nbsp;=&nbsp;4.22.</li>
+                <li>Oblique shock: the upper wall turns back to horizontal before the lip, and its compression waves merge into a shock across the core. The script finds it as the steepest pressure rise along each grid row and fits a line, 40.4&deg; to the oncoming Mach 1.69 flow. The &theta;&ndash;&beta;&ndash;M relation then gives a 4.1&deg; turn and a pressure ratio of 1.23; the simulation shows 4.2&deg; and 1.21.</li>
+              </ul>
+            </div>
+            <div class="nums">
+              <div><b>1.59</b><span>core Mach number at the lip; isentropic flow at its pressure ratio gives 1.60</span></div>
+              <div><b>10.0&deg;</b><span>turn of the core at the end of the splitter plate from Prandtl&ndash;Meyer; the mean flow turns 10.3&deg;</span></div>
+              <div><b>1.23</b><span>pressure ratio across the oblique shock from &theta;&ndash;&beta;&ndash;M; the simulation shows 1.21</span></div>
+            </div>
+          </div>
+        </details>
+      </article>
     </div>
 
     <ul class="course">
-      <li><p class="of">Experimental supersonic flow</p><h4>Mach 1.6 dual-stream nozzle: PIV analysis</h4><p>Processed particle image velocimetry data from a supersonic dual-stream nozzle in MATLAB: mean velocity fields, Prandtl&ndash;Meyer expansion calculations, and the shock structure.</p></li>
       <li><p class="of">Robotics, pre-college design lead</p><h4>Autonomous combat robot, International Robot Challenge (Beijing)</h4><p>Led a nine-person team that designed and programmed the robot in SolidWorks and C. I owned the mechanical design, control logic, and strategy; we placed second internationally against Asia-Pacific teams.</p></li>
     </ul>
   </div>
@@ -1091,11 +1125,29 @@ html.modal{overflow:hidden}
   }
 
   // ---------------------------------------------------------------- figure videos: load and loop only while on screen
+  // A video made on white can have a dark version (data-src-dark on its sources, the dark poster in the markup and the light
+  // one in data-poster-light): the system theme picks the files, and a change of theme swaps them in place, keeping the
+  // moment and playing on. With reduced motion or data saver the video stays on its poster, with controls.
   {
     const vids = [...document.querySelectorAll('video[data-inview]')];
-    const load = v => { if (v.dataset.loaded) return; v.dataset.loaded = '1'; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.load(); };
+    const darkMq = matchMedia('(prefers-color-scheme: dark)');
+    const pick = s => (darkMq.matches && s.dataset.srcDark) || s.dataset.src;
+    vids.forEach(v => { if (v.dataset.posterLight && !v.dataset.posterDark) v.dataset.posterDark = v.getAttribute('poster'); });
+    const load = v => { if (v.dataset.loaded) return; v.dataset.loaded = '1'; v.querySelectorAll('source[data-src]').forEach(s => { s.src = pick(s); }); v.load(); };
+    const theme = () => vids.forEach(v => {
+      if (v.dataset.posterLight) v.poster = darkMq.matches ? v.dataset.posterDark : v.dataset.posterLight;
+      if (!v.dataset.loaded) return;
+      const srcs = [...v.querySelectorAll('source[data-src]')].map(pick), now = [...v.querySelectorAll('source[data-src]')].map(s => s.getAttribute('src'));
+      if (srcs.join() === now.join()) return;
+      const t = v.currentTime, playing = !v.paused;
+      v.querySelectorAll('source[data-src]').forEach((s, k) => { s.src = srcs[k]; });
+      v.load();
+      v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} if (playing) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, { once: true });
+    });
+    theme();
+    darkMq.addEventListener('change', theme);
     if (reduce.matches || saveData || !hasIO) {
-      vids.forEach(v => { v.controls = true; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); });
+      vids.forEach(v => { v.controls = true; load(v); });
     } else {
       const vio = new IntersectionObserver(en => en.forEach(x => {
         const v = x.target;

@@ -227,6 +227,8 @@ a:hover{text-decoration-color:var(--ember)}
 .slides-dots button:hover i{opacity:.8}
 .band>picture{display:block}
 .band>img,.band>picture>img,.band>video{width:auto;max-width:100%;height:auto;max-height:380px;margin:0 auto;border-radius:2px}
+.band.flowfig>picture>img,.band.flowfig>video{display:block;width:100%;max-height:none}
+.band.flowfig>video{margin-top:clamp(6px,1vw,12px)}
 .cbody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,290px);gap:clamp(28px,5vw,72px);margin-top:10px}
 .case h3{margin:0;font:300 clamp(32px,3.5vw,48px)/1.02 var(--display);letter-spacing:-.004em;max-width:18em}
 /* pictures first: a case shows its line, title, lab line, media and captions; its text (summary, note, numbers, methods)
@@ -1169,11 +1171,29 @@ html.modal{overflow:hidden}
   }
 
   // ---------------------------------------------------------------- figure videos: load and loop only while on screen
+  // A video made on white can have a dark version (data-src-dark on its sources, the dark poster in the markup and the light
+  // one in data-poster-light): the system theme picks the files, and a change of theme swaps them in place, keeping the
+  // moment and playing on. With reduced motion or data saver the video stays on its poster, with controls.
   {
     const vids = [...document.querySelectorAll('video[data-inview]')];
-    const load = v => { if (v.dataset.loaded) return; v.dataset.loaded = '1'; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); v.load(); };
+    const darkMq = matchMedia('(prefers-color-scheme: dark)');
+    const pick = s => (darkMq.matches && s.dataset.srcDark) || s.dataset.src;
+    vids.forEach(v => { if (v.dataset.posterLight && !v.dataset.posterDark) v.dataset.posterDark = v.getAttribute('poster'); });
+    const load = v => { if (v.dataset.loaded) return; v.dataset.loaded = '1'; v.querySelectorAll('source[data-src]').forEach(s => { s.src = pick(s); }); v.load(); };
+    const theme = () => vids.forEach(v => {
+      if (v.dataset.posterLight) v.poster = darkMq.matches ? v.dataset.posterDark : v.dataset.posterLight;
+      if (!v.dataset.loaded) return;
+      const srcs = [...v.querySelectorAll('source[data-src]')].map(pick), now = [...v.querySelectorAll('source[data-src]')].map(s => s.getAttribute('src'));
+      if (srcs.join() === now.join()) return;
+      const t = v.currentTime, playing = !v.paused;
+      v.querySelectorAll('source[data-src]').forEach((s, k) => { s.src = srcs[k]; });
+      v.load();
+      v.addEventListener('loadedmetadata', () => { try { v.currentTime = t; } catch (e) {} if (playing) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }, { once: true });
+    });
+    theme();
+    darkMq.addEventListener('change', theme);
     if (reduce.matches || saveData || !hasIO) {
-      vids.forEach(v => { v.controls = true; v.querySelectorAll('source[data-src]').forEach(s => { s.src = s.dataset.src; }); });
+      vids.forEach(v => { v.controls = true; load(v); });
     } else {
       const vio = new IntersectionObserver(en => en.forEach(x => {
         const v = x.target;
